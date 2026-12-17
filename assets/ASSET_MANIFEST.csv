@@ -4,3 +4,17 @@ systems/rendering/paper.gdshader,procedural,project,project,pending,pending,PROT
 icon.svg,initial project,unverified,unknown,pending,pending,DEFAULT
 docs/references/01-gameplay-diorama.png,PaperGame-Agent-v1.1.zip,unknown,unknown,unknown,excluded,REFERENCE
 docs/references/02-layered-forest.png,PaperGame-Agent-v1.1.zip,unknown,unknown,unknown,excluded,REFERENCE
+systems/rendering/contact.gdshader,procedural,project,project,pending,pending,PROTOTYPE
+game/art/portrait.svg,original vector,project,project,pending,pending,PROTOTYPE
+game/audio/opening.wav,tools/synthesize_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/paper_tap.wav,tools/synthesize_audio.py,project,project,pending,pending,PROTOTYPE
+game/portrait_scene.gd,procedural,project,project,pending,pending,PROTOTYPE
+game/audio/lift.wav,tools/portrait_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/slide.wav,tools/portrait_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/turn.wav,tools/portrait_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/robin.wav,tools/portrait_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/name.wav,tools/portrait_audio.py,project,project,pending,pending,PROTOTYPE
+game/lantern_scene.gd,procedural,project,project,pending,pending,PROTOTYPE
+game/audio/wick.wav,tools/lantern_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/stitch.wav,tools/lantern_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/crossing.wav,tools/lantern_audio.py,project,project,pending,pending,PROTOTYPE

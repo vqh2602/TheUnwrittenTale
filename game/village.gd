@@ -7,12 +7,44 @@ const TARGET := Vector3(.24,.065,0)
 var camera := Camera3D.new()
 var lumi: MeshInstance3D
 var bridge: MeshInstance3D
-var action := Button.new()
+const LEVELS = preload("res://game/chapter.gd").LEVELS
+const Progress = preload("res://systems/save/progress.gd")
+const BANK := Vector3(.96,.065,.94)
+const GATE := Vector3(-.42,.065,-1.42)
+var save_path := "user://village_v1.json"
+var progress: Progress
+var level := 0
+var page := preload("res://game/memory_page.gd").new()
+var hint := 0
+var showing_solution := false
+var solved := false
+var busy := false
+var lanterns := preload("res://game/lantern_scene.gd").new()
+var portrait := preload("res://game/portrait_scene.gd").new()
+var star: MeshInstance3D
+var gates: Array[MeshInstance3D] = []
+const PaperButton = preload("res://game/paper_button.gd")
+const Mark = PaperButton.Mark
+var bar := Control.new()
+var history_buttons: HBoxContainer
+var book_button: Button
+var hint_visible := false
+var dismissed := false
+var message := Label.new()
+var menu := preload("res://game/story_book.gd").new()
+var primary: Button
+var undo_button: Button
+var hint_button: Button
+var camera_button: Button
 var view := 0
-var restored := false
 var motion: Tween
+var tap := AudioStreamPlayer.new()
 
 func _ready() -> void:
+	tap.stream = preload("res://game/audio/paper_tap.wav")
+	tap.bus = &"UI"
+	tap.max_polyphony = 3
+	add_child(tap)
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -30,12 +62,17 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-53,-34,0)
 	sun.shadow_enabled = true
-	sun.shadow_blur = 2
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.shadow_blur = 2.5
+	sun.directional_shadow_max_distance = 26
+	sun.shadow_normal_bias = .38
 	sun.light_energy = .85
 	add_child(sun)
 	var art := Art.new()
 	art.forest()
-	art.finish(self)
+	var scenery := art.finish(self)
+	print("Scenery triangles ",scenery.mesh.surface_get_array_index_len(0)/3)
+	art.add_shadows(self)
 	var doll := Art.new()
 	doll.puppet()
 	lumi = doll.finish(self)
@@ -51,30 +88,145 @@ func _ready() -> void:
 	bridge.rotation.y = .86
 	add_child(camera)
 	set_view(0)
+	var spark := Art.new()
+	spark.star()
+	star = spark.finish(self)
+	add_child(portrait)
+	add_child(lanterns)
+	for side in [-1,1]:
+		var gate := Art.new()
+		gate.gate_half(-side)
+		gates.append(gate.finish(self))
+	progress = Progress.new(save_path)
+	build_ui()
+	var next := next_level()
+	load_level(mini(next,LEVELS.size()-1))
+	if next == LEVELS.size():
+		solved = true
+		open_gate()
+		say(LEVELS[level].end)
+		refresh()
+
+func next_level() -> int:
+	for i in LEVELS.size():
+		if LEVELS[i].id not in progress.completed: return i
+	return LEVELS.size()
+
+func open_gate() -> void:
+	for i in 2:
+		gates[i].rotation = Vector3(0,1.48 if i == 0 else -1.48,0)
+	lumi.position = Vector3(1.36,.06,-2.49)
+
+func paper_style(color: String) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color)
+	style.set_corner_radius_all(13)
+	style.set_content_margin_all(12)
+	return style
+
+func corner(preset: Control.LayoutPreset) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	bar.add_child(row)
+	row.set_anchors_and_offsets_preset(preset)
+	if preset in [Control.PRESET_TOP_RIGHT,Control.PRESET_BOTTOM_RIGHT]: row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	if preset in [Control.PRESET_BOTTOM_LEFT,Control.PRESET_BOTTOM_RIGHT]: row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",14)
+	return row
+
+func fit_hud() -> void:
+	var bounds := get_viewport().get_visible_rect()
+	if OS.has_feature("mobile"):
+		var safe := Rect2(DisplayServer.get_display_safe_area())
+		if safe.has_area():
+			bounds = bounds.intersection(get_viewport().get_screen_transform().affine_inverse() * safe)
+	bar.position = bounds.position + Vector2(22,16)
+	bar.size = bounds.size - Vector2(44,32)
+	menu.position = bounds.get_center()-menu.size/2
+	menu.scale = Vector2.ONE * minf(1.0,minf(bar.size.x/menu.size.x,bar.size.y/menu.size.y))
+	# Keep the puzzle between the two rows even with a phone home indicator.
+	page.pivot_offset = page.custom_minimum_size/2
+	var room := bar.size.y - 2*(primary.custom_minimum_size.y + 12)
+	page.scale = Vector2.ONE * minf(1.0,room/page.custom_minimum_size.y)
+	var available := bar.size.x - 2*(primary.custom_minimum_size.x + 220)
+	message.custom_minimum_size.x = minf(680,available)
+	message.add_theme_font_size_override("font_size",17 if available < 680 else 18)
+
+func build_ui() -> void:
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	var bar := HBoxContainer.new()
 	hud.add_child(bar)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bar.position.y -= 22
-	bar.add_theme_constant_override("separation",12)
-	for button: Button in [action,Button.new()]:
-		bar.add_child(button)
-		button.focus_mode = Control.FOCUS_NONE
-		button.custom_minimum_size = Vector2(224,52)
-		button.add_theme_font_size_override("font_size",20)
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("263e32")
-		style.set_corner_radius_all(16)
-		button.add_theme_stylebox_override("normal",style)
-		if button == action:
-			button.text = "Ghép đường"
-			button.pressed.connect(toggle)
-		else:
-			button.text = "Đổi góc nhìn"
-			button.pressed.connect(next_view)
+	bar.add_child(page)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book_button = PaperButton.new(Mark.BOOK,"","Nhật ký hành trình (M)",open_book)
+	corner(Control.PRESET_TOP_LEFT).add_child(book_button)
+	camera_button = PaperButton.new(Mark.CAMERA,"","Đổi góc nhìn (→)",next_view)
+	corner(Control.PRESET_TOP_RIGHT).add_child(camera_button)
+	history_buttons = corner(Control.PRESET_BOTTOM_LEFT)
+	undo_button = PaperButton.new(Mark.UNDO,"","Hoàn tác (Esc)",undo)
+	history_buttons.add_child(undo_button)
+	history_buttons.add_child(PaperButton.new(Mark.RESET,"","Làm lại (R)",restart))
+	var actions := corner(Control.PRESET_BOTTOM_RIGHT)
+	hint_button = PaperButton.new(Mark.HINT,"","Gợi ý (H)",show_hint)
+	actions.add_child(hint_button)
+	primary = PaperButton.new(Mark.ACTION,"","",act)
+	actions.add_child(primary)
+	var caption := CenterContainer.new()
+	bar.add_child(caption)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	caption.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	caption.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_child(message)
+	message.mouse_filter = Control.MOUSE_FILTER_STOP
+	message.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	message.gui_input.connect(on_caption_input)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var paper := paper_style("20392df2")
+	paper.content_margin_top = 9
+	paper.content_margin_bottom = 9
+	message.add_theme_stylebox_override("normal",paper)
+	message.add_theme_color_override("font_color",Color("fff3d7"))
+	hud.add_child(menu)
+	menu.turned.connect(tap.play)
+	menu.closed.connect(close_book)
+	menu.selected_level.connect(select_level)
+	get_viewport().size_changed.connect(fit_hud)
+	fit_hud()
+	page.picked.connect(choose)
+
+func open_book() -> void:
+	if busy: return
+	tap.play()
+	show_book()
+
+func show_book() -> void:
+	bar.hide()
+	menu.open(level,progress.completed,next_level())
+
+func close_book() -> void:
+	tap.play()
+	menu.hide()
+	bar.show()
+
+func select_level(index: int) -> void:
+	if index == level and LEVELS[index].id not in progress.completed:
+		close_book()
+		return
+	tap.play()
+	load_level(index)
+
+func load_level(index: int) -> void:
+	if index < 0 or index >= LEVELS.size(): return
+	if index > next_level(): return
+	level = index
+	page.hide()
+	menu.hide()
+	bar.show()
+	message.show()
+	set_view(0)
+	reset()
 
 func set_view(index: int) -> void:
 	view = index
@@ -83,32 +235,230 @@ func set_view(index: int) -> void:
 	camera.look_at(Vector3(0,1.55 if view == 2 else .46,-.65))
 
 func next_view() -> void:
+	tap.play()
 	set_view((view+1)%VIEWS.size())
 
-func toggle() -> void:
+func on_caption_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		message.accept_event()
+		tap.play()
+		dismissed = true
+		message.hide()
+
+func say(line: String) -> void:
+	dismissed = false
+	message.text = line
+	message.show()
+
+func show_hint() -> void:
+	if solved or busy: return
+	tap.play()
+	if level < 2:
+		page.show()
+		if level == 0 and hint == 3 and page.puzzle.selected >= 0: page.puzzle.undo()
+		refresh()
+	hint_visible = true
+	var line: String = LEVELS[level].hints[hint]
+	showing_solution = level < 2 and hint == 3
+	if showing_solution:
+		var steps := page.puzzle.portrait_moves() if level == 0 else page.puzzle.lantern_moves()
+		line = line % ", ".join(steps)
+	say(line)
+	hint = mini(LEVELS[level].hints.size()-1,hint+1)
+
+func restart() -> void:
+	reset()
+	if level == 0: portrait.play("turn",1.25)
+	else: tap.play()
+
+func reset() -> void:
+	hint = 0
+	showing_solution = false
+	page.setup(level,LEVELS[level])
+	restore()
+
+func undo() -> void:
+	var was_open := page.visible or busy or solved
+	page.puzzle.undo()
+	restore()
+	page.visible = was_open
+	if level == 0: portrait.play("slide",.74)
+	else: tap.play()
+	refresh()
+
+func restore() -> void:
 	if motion: motion.kill()
-	restored = not restored
-	if restored:
-		motion = create_tween().set_trans(Tween.TRANS_SINE)
-		action.text = "Hoàn tác"
-		motion.tween_property(bridge,"rotation:y",0.0,.42)
-		motion.tween_property(bridge,"position",TARGET,.21)
-		for i in 16:
-			var z := 1.7-i*.255
-			motion.tween_property(lumi,"position",Vector3(.24+sin(z*1.15)*.75,.07+.045*(i%2),z),.09)
-		motion.tween_property(lumi,"position",Vector3(1.36,.06,-2.49),.47)
-		motion.tween_callback(func(): action.text = "Đã đến làng · Hoàn tác")
+	page.turn = 0
+	portrait.reset(level < 2)
+	portrait.scraps.visible = level == 0
+	lanterns.reset(level == 1,page.puzzle.cells)
+	set_view(view)
+	busy = false
+	solved = false
+	lumi.rotation.z = 0
+	lumi.position = [START,BANK,Vector3(-.34,.065,-.77)][level]
+	star.visible = level == 0
+	star.position = Vector3(.26,.8,.94)
+	bridge.visible = level > 0
+	bridge.rotation.y = .86 if level == 1 else 0.0
+	bridge.position = TARGET+Vector3.UP*(.21 if level == 1 else 0.0)
+	if level == 1: bridge.hide()
+	for i in 2:
+		gates[i].visible = level == 2
+		gates[i].position = GATE+Vector3(-.89 if i == 0 else .89,0,0)
+		gates[i].rotation = Vector3(0,0,(1 if i == 0 else -1)*.91)
+	hint_visible = false
+	say(LEVELS[level].intro)
+	refresh()
+
+func refresh() -> void:
+	book_button.text = "Nhật ký"
+	book_button.disabled = busy
+	history_buttons.visible = not page.puzzle.history.is_empty() or page.puzzle.selected >= 0
+	message.visible = not dismissed and not busy and (not page.visible or hint_visible)
+	hint_button.visible = not busy and not solved
+	camera_button.visible = not page.visible and not busy
+	primary.visible = not busy
+	if solved:
+		primary.text = "Màn tiếp" if level < 2 else "Xem nhật ký"
 	else:
-		action.text = "Ghép đường"
-		lumi.position = START
-		bridge.position = TARGET+Vector3.UP*.15
-		bridge.rotation.y = .86
+		primary.text = "Xem làng" if page.visible else LEVELS[level].action
+	primary.accessibility_name = primary.text
+	page.queue_redraw()
+
+func act() -> void:
+	if busy or menu.visible: return
+	tap.play()
+	if solved:
+		if level == 2: show_book()
+		else: load_level(level+1)
+		return
+	page.visible = not page.visible
+	if level == 0:
+		portrait.play("turn",1.12 if page.visible else .91)
+		hint_visible = false
+		if not page.visible: say(LEVELS[level].intro)
+	refresh()
+
+func choose(index: int) -> void:
+	if busy or solved or not page.visible: return
+	if index < 0 or index >= page.slots.size(): return
+	var previous := page.puzzle.selected
+	page.puzzle.choose(index)
+	if level == 0:
+		if showing_solution and hint_visible and previous >= 0 and not page.puzzle.solved():
+			say(LEVELS[0].hints[3] % ", ".join(page.puzzle.portrait_moves()))
+		page.animate_pick()
+		if previous < 0: portrait.play("lift")
+		elif previous == index: portrait.play("lift",.76)
+		else: portrait.play("slide")
+	elif level == 1:
+		lanterns.sync_lights(page.puzzle.cells)
+		lanterns.play(preload("res://game/audio/wick.wav"),1.15 if page.puzzle.cells[index] else .76)
+		page.animate_lights(index)
+		if showing_solution and hint_visible and not page.puzzle.solved():
+			say(LEVELS[1].hints[3] % ", ".join(page.puzzle.lantern_moves()))
+	else: tap.play()
+	if not page.puzzle.solved():
+		refresh()
+		return
+	busy = true
+	refresh()
+	motion = create_tween().set_trans(Tween.TRANS_SINE)
+	motion.tween_interval(.85)
+	if level == 0:
+		motion.tween_callback(portrait.play.bind("turn"))
+		motion.tween_property(page,"turn",1.0,.68)
+		motion.tween_callback(portrait.play.bind("name"))
+		motion.tween_interval(2.1)
+		motion.tween_callback(portrait.scraps.hide)
+	motion.tween_callback(page.hide)
+	if level == 0:
+		motion.tween_property(camera,"fov",camera.fov-5,1.05)
+		motion.parallel().tween_property(lumi,"rotation:z",.12,.42)
+		motion.parallel().tween_property(lumi,"rotation:z",0.0,.4).set_delay(.5)
+		motion.parallel().tween_property(lumi,"position",BANK,.52)
+		motion.tween_property(star,"position",BANK+Vector3.UP*.55,.29)
+		motion.tween_callback(star.hide)
+	elif level == 1:
+		motion.tween_property(camera,"fov",camera.fov-4,.52)
+		for stitch in lanterns.stitches:
+			motion.tween_callback(stitch.show)
+			motion.tween_callback(lanterns.play.bind(preload("res://game/audio/stitch.wav")))
+			motion.tween_interval(.12)
+		motion.tween_callback(reveal_crossing)
+		motion.tween_property(bridge,"position",TARGET,.31)
+		motion.tween_callback(lanterns.play.bind(preload("res://game/audio/crossing.wav")))
+		for i in range(1,11):
+			var z := BANK.z-i*.171
+			motion.tween_property(lumi,"position",Vector3(.24+sin(z*1.15)*.75,.065+.04*(i%2),z),.105)
+	else:
+		for i in [1,0]: motion.tween_property(gates[i],"rotation:z",0.0,.34)
+		motion.tween_interval(.21)
+		motion.tween_property(gates[0],"rotation:y",1.48,.52)
+		motion.parallel().tween_property(gates[1],"rotation:y",-1.48,.52)
+		motion.tween_property(lumi,"position",Vector3(-.23,.07,-2.19),.66)
+		motion.tween_property(lumi,"position",Vector3(1.36,.06,-2.49),.64)
+	motion.tween_callback(finish_step)
+
+func reveal_crossing() -> void:
+	bridge.rotation.y = 0
+	bridge.position = TARGET - Vector3.UP*.07
+	bridge.show()
+
+func finish_step() -> void:
+	busy = false
+	solved = true
+	say(LEVELS[level].end)
+	if not progress.mark(LEVELS[level].id):
+		say("Không lưu được tiến độ. Hãy kiểm tra tệp lưu.")
+		if LEVELS[level].id not in progress.completed:
+			progress.completed.append(LEVELS[level].id)
+	refresh()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") or (restored and event.is_action_pressed("ui_cancel")):
-		toggle()
-	elif event.is_action_pressed("ui_right"):
+	if menu.visible:
+		if menu.flipping: return
+		if event.is_action_pressed("ui_right"):
+			menu.flip(1)
+		elif event.is_action_pressed("ui_left"):
+			menu.flip(-1)
+		elif event.is_action_pressed("ui_accept"):
+			menu.confirm()
+		elif event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.is_pressed() and not event.echo and event.keycode == KEY_M):
+			close_book()
+		return
+	if event.is_action_pressed("ui_accept"):
+		act()
+	elif event.is_action_pressed("ui_cancel"):
+		undo()
+	elif event.is_action_pressed("ui_right") and not page.visible and not busy:
 		next_view()
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.position.distance_to(camera.unproject_position(bridge.position)) < 72:
-			toggle()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_H: show_hint()
+			KEY_R: restart()
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6: choose(event.keycode-KEY_1)
+			KEY_M: open_book()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not solved and not page.visible:
+		if busy: return
+		if level < 2:
+			var center := camera.unproject_position(portrait.robin.global_position+Vector3.UP*.32)
+			if event.position.distance_to(center) < 46:
+				portrait.greet()
+				say(LEVELS[level].bird)
+				return
+			for piece in portrait.scraps.get_children() if level == 0 else lanterns.reflections:
+				if event.position.distance_to(camera.unproject_position(piece.global_position)) < 32:
+					act()
+					return
+		var targets := [[star],[bridge],gates][level] as Array
+		var best := 84.0
+		var selected := -1
+		for i in targets.size():
+			var center: Vector3 = targets[i].global_transform * targets[i].get_aabb().get_center()
+			var distance: float = event.position.distance_to(camera.unproject_position(center))
+			if distance < best:
+				selected = i
+				best = distance
+		if selected >= 0: act()

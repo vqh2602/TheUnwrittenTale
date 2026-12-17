@@ -15,10 +15,13 @@ run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
 
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.125, 0.243, 0.204, 1)
+
 [display]
+
 window/size/viewport_width=1280
 window/size/viewport_height=720
-
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

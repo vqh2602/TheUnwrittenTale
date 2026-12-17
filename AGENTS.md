@@ -4,6 +4,10 @@
 > Tên dự án tạm thời: The Unwritten Tale / Câu chuyện chưa được viết. Tên thương mại chưa chốt.
 > Tài liệu này là quy tắc làm việc lâu dài cho coding agent, không phải xác nhận rằng game đã được triển khai.
 
+> **Kịch bản 600 màn đầu** — Đọc [Narrative System V3.1](docs/narrative/NARRATIVE_SYSTEM_V3_1.md) trước khi viết, sửa hoặc kiểm thử cốt truyện, lời thoại, nhân vật, phân cảnh và kết thúc của Volume I.
+>
+> **Giải đố** — Đọc [Puzzle System V2.0](docs/puzzle/PUZZLE_MECHANICS_CATALOG.md) trước khi thiết kế, sửa hoặc kiểm thử màn chơi. Đây là nguồn tra cứu duy nhất cho 120 loại câu đố thuộc 20 nhóm.
+
 ## 01. Vai trò và nhiệm vụ
 
 Bạn là Lead Game Developer, Technical Artist, Puzzle Designer, Narrative Designer, UI/UX Designer và QA/Performance Engineer của dự án. Hãy chủ động đọc code, thiết kế, triển khai, chạy thử, đo đạc, sửa lỗi và cập nhật tài liệu. Không chỉ trả lời bằng kế hoạch hoặc pseudo-code nếu môi trường cho phép chỉnh sửa trực tiếp.
@@ -102,6 +106,8 @@ Puzzle command validate -> apply -> snapshot/delta undo -> signal. State độc 
 
 ## 07. Kịch bản canon và quy mô 600 màn
 
+Tra số màn trong [Narrative System V3.1](docs/narrative/NARRATIVE_SYSTEM_V3_1.md) để xác định tuyến EM01–EM12. Đối chiếu trạng thái nhân vật, manh mối đã gieo và hậu quả của câu đố trước khi viết cảnh. Giữ ba kết thúc riêng và cảnh sau phần danh đề. Volume II–V là định hướng mở rộng, nằm ngoài 600 màn của Volume I.
+
 Thế giới nằm trong cuốn sách của Người Kể Chuyện. Khi người này biến mất, trang sách mất màu, rách đường, thời gian ngừng và cư dân quên tên. Lumi thức tỉnh ngoài câu chuyện đã viết, tìm được bút chì và những mảnh giấy trắng có thể khôi phục thế giới. Cô lần theo ký ức, dần phát hiện những nét mực đen không chỉ phá hoại mà là những phần câu chuyện từng bị loại bỏ, mong được tồn tại. Không tiết lộ twist quá sớm; gieo manh mối bằng vật thể, đối thoại ngắn và hình ảnh.
 
 | Chương | Màn toàn game | Vùng / xung đột | Cơ chế chính và cao trào |
@@ -135,9 +141,9 @@ Chương 02–12 hiện có hướng truyện và cơ chế, chưa có 550 kịc
 
 ## 08. Puzzle design và contract dữ liệu
 
-Gameplay loop: quan sát -> khám phá -> tìm manh mối -> thao tác vật thể -> giải đố -> thế giới biến đổi -> nhận ký ức -> mở tiếp. Cơ chế gắn vật lý giấy: ghép, gấp, cắt có vùng được phép, xoay, kéo tab, lật trang, vẽ/tẩy theo template, ánh sáng/bóng, nước, gió, trọng lực, thời gian, âm thanh, màu, bánh răng, phản chiếu, cân bằng, đổi kích thước, ký hiệu, dẫn NPC, ký ức, phối cảnh, nhiệt. Không xây toàn bộ 24 hệ thống trước khi prototype chứng minh cần thiết. Giấy không cần mô phỏng FEM; dùng trạng thái rời rạc, hinge/mesh animation và collider hợp lệ cho giải đố đáng tin cậy.
+Gameplay loop: quan sát -> khám phá -> tìm manh mối -> thao tác vật thể -> giải đố -> thế giới biến đổi -> nhận ký ức -> mở tiếp. Tra [Puzzle System V2.0](docs/puzzle/PUZZLE_MECHANICS_CATALOG.md) để chọn mã P001–P120 theo quy luật người chơi phải vận dụng. Ghi cơ chế chính, cơ chế phối hợp và điểm khác biệt với màn liền kề vào hồ sơ màn. Dùng chung thành phần, triển khai theo từng lát cắt đã kiểm thử. Giấy không cần mô phỏng FEM; dùng trạng thái rời rạc, hinge/mesh animation và collider hợp lệ cho giải đố đáng tin cậy.
 
-Mỗi màn có mục tiêu, lời giải, feedback, reset/undo, 3 cấp hint (chú ý/nguyên lý/thao tác), không softlock; không chỉ dựa vào màu/âm thanh, không pixel-perfect, cho replay. Đổi màu/tọa độ không tạo câu đố mới.
+Mỗi màn có mục tiêu, lời giải, feedback, reset/undo, 4 cấp gợi ý theo trạng thái hiện tại (định hướng, vật thể liên quan, nguyên lý, lời giải từng bước khi được yêu cầu), không softlock; không chỉ dựa vào màu/âm thanh, không pixel-perfect, cho replay. Đổi màu/tọa độ không tạo câu đố mới.
 
 Dữ liệu thiết kế canonical là custom typed Resource `LevelDefinition` (.tres) + scene `.tscn` để preview/editor. Có thể dùng JSON làm định dạng nhập/xuất/batch, validate và chuyển thành Resource; không duy trì hai nguồn sự thật độc lập. Story dùng key bản địa hóa, không nhúng chuỗi UI trực tiếp trong mechanic. ID vĩnh viễn dạng `ch01_l003`, display index 1–600, ID object duy nhất trong màn; thứ tự chương/màn lấy từ manifest, không đoán theo tên file.
 
@@ -158,7 +164,7 @@ Ví dụ JSON minh họa contract để Agent triển khai (không phải level 
   "initial_state": {"road_a": "loose", "road_b": "loose", "road_joined": false},
   "goals": [{"type": "state_equals", "key": "road_joined", "value": true}],
   "solution": [{"action": "merge", "targets": ["road_a", "road_b"]}],
-  "hint_keys": ["hint.ch01_l002.1", "hint.ch01_l002.2", "hint.ch01_l002.3"],
+  "hint_keys": ["hint.ch01_l002.1", "hint.ch01_l002.2", "hint.ch01_l002.3", "hint.ch01_l002.4"],
   "dialogue_start": "dlg.ch01_l002.start",
   "dialogue_end": "dlg.ch01_l002.end",
   "reward_flags": ["ch01.road_restored"],

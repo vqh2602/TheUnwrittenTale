@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+/build/
+
+# Screenshots
+docs/screenshots/
+screenshots/

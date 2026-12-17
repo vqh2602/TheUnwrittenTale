@@ -2,28 +2,87 @@ extends "res://systems/rendering/paper.gd"
 
 var rng := RandomNumberGenerator.new()
 
+var shadows: Array[Transform3D] = []
+
+func contact(at: Vector3, width: float, depth: float, yaw := 0.0) -> void:
+	var transform := Basis(Vector3.UP,yaw).scaled_local(Vector3(width,1,depth))
+	shadows.append(Transform3D(transform,at + Vector3(0,.037,.11)))
+
+func add_shadows(parent: Node) -> void:
+	var model := MultiMeshInstance3D.new()
+	var mesh := PlaneMesh.new()
+	var shader := ShaderMaterial.new()
+	shader.shader = preload("res://systems/rendering/contact.gdshader")
+	mesh.material = shader
+	model.multimesh = MultiMesh.new()
+	model.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	model.multimesh.mesh = mesh
+	model.multimesh.instance_count = shadows.size()
+	for i in shadows.size():
+		model.multimesh.set_instance_transform(i,shadows[i])
+	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(model)
+
 func tree(at: Vector3, size: float, yaw: float, far := false) -> void:
 	place(at,size,yaw)
 	var base := frame
-	var bark := ["492e25","855033","a86340","bd7b4f"]
-	for i in (1 if far else 4):
-		frame = base.scaled_local(Vector3(1.0-i*.14,1.0,1))
-		cut([-1,0,-.57,.32,-.35,1,-.29,2.1,-.43,2.57,-1.35,3.15,-1.6,3.87,-1.28,3.28,-.48,2.98,-.59,4.75,-.18,5,.02,3.42,.55,3.86,.82,4.91,.82,3.89,1.6,4.3,1.23,3.88,.57,3.55,.19,2.93,.22,2.46,.65,2.85,1.52,3.04,1.83,3.5,1.63,2.9,.81,2.58,.32,2.02,.24,1.31,.44,.41,1,0], "446458" if far else bark[i], i*.071,.065)
-	frame = base
+	var kind := (0 if at.x < 0 else 1) if at.z > 0 else 2
+	var bark := ["41251e","71422c","995633","bc784a"]
+	var silhouette := [-1,0,-.57,.32,-.35,1,-.29,2.1,-.43,2.57,-1.35,3.15,-1.6,3.87,-1.28,3.28,-.48,2.98,-.59,4.75,-.18,5,.02,3.42,.55,3.86,.82,4.91,.82,3.89,1.6,4.3,1.23,3.88,.57,3.55,.19,2.93,.22,2.46,.65,2.85,1.52,3.04,1.83,3.5,1.63,2.9,.81,2.58,.32,2.02,.24,1.31,.44,.41,1,0]
 	if not far:
+		contact(at,size*1.65,size*.73,yaw)
+	# Bend all sheets along one spine so the grain follows the branch forks.
+	var lean := [-.26,.21,.04]
+	var bend := float(lean[kind]) if not far else sin(at.x)*.27
+	var width := [1.04,1.34,.91]
+	for j in range(0,silhouette.size(),2):
+		var y: float = silhouette[j+1]
+		var x: float = silhouette[j]
+		var shift := bend*(y*.55+sin(y*1.88)*.61)
+		silhouette[j] = x*(float(width[kind]) if y<2.55 else 1.0)+shift
+		if kind == 2:
+			silhouette[j] *= -1.0
+			silhouette[j+1] *= .88 if x < -.6 else 1.0
+	for i in (1 if far else 4):
+		var layer := silhouette.duplicate()
+		for j in range(0,layer.size(),2):
+			var taper := 1.0-smoothstep(2.0,3.05,layer[j+1])
+			layer[j] *= 1.0-i*.156*taper
+		cut(layer, "446458" if far else bark[i], i*.082,.069)
+	if not far:
+		frame = base
 		for i in 3:
-			var offset := -.13+i*.13
-			frame = base.translated_local(Vector3(offset,i*.18,0))
-			cut([-.18,.11,-.04,.66,.02,1.17,-.05,1.8,-.03,2.32,-.11,1.82,-.03,1.14,-.08,.68],"673921",.22+i*.002,.002)
+			var line := []
+			for j in 25:
+				var y := .08+j*.109
+				var x := bend*(y*.55+sin(y*1.88)*.61)*.55 + (i-1)*(.105+.28*exp(-y*4))+.028*sin(y*5+i)
+				line.append_array([x,y])
+			var groove := line.duplicate()
+			for j in range(23,0,-1):
+				groove.append_array([line[2*j]+.038*sin(j*PI/24),line[2*j+1]])
+			cut(groove,"502c22",.251+i*.003,.006)
+		if kind == 1:
+			for k in 4:
+				oval(.12,1.36,.225-k*.044,.34-k*.062,["572d20","c78655","814329","3b221c"][k],.27+.032*k,.04)
+		for side in [-1,1]:
+			frame = base.scaled_local(Vector3(side,1,1))
+			cut([.02,0,.14,.81,.38,.31,1.1,.05,1.23,0],"9c5b3a",.28,.052)
+			cut([.18,.02,.22,.42,.41,.19,.82,.02],"663521",.3,.024)
+		for j in 3:
+			bush(at+Vector3((j-1)*size*.93,0,.54),size*(.32 if j==1 else .64))
 	frame = base
 	var leaves := ["21473d","326452","558050","7e9946","a9b856"]
 	for i in (3 if far else 7):
 		var x := (i%3-1)*1.32 + rng.randf_range(-.22,.22)
 		oval(x,4.1+i*.24+rng.randf_range(-.32,.32),rng.randf_range(1.04,1.48),1.17, "507969" if far else leaves[mini(4,i/2)],i*.094,.102)
 	if not far:
-		for i in 7:
-			frame = base.translated_local(Vector3(1.38-i*.46,3.28+rng.randf_range(-.18,.22),.39)).rotated_local(Vector3.BACK,i*.47-1.4)
-			leaf(.55,"92ab51")
+		for side in [-1,1]:
+			frame = base.scaled_local(Vector3(side,1,1))
+			cut([.04,2.34,.72,2.78,1.33,2.73,1.98,3.08,1.3,2.84,.69,2.91],"89512f",.17)
+			for i in 6:
+				var branch := base.scaled_local(Vector3(side,1,1))
+				frame = branch.translated_local(Vector3(1.22+i*.14,2.82+i*.045,.21)).rotated_local(Vector3.BACK,-.62 if i%2 else -2.34)
+				leaf(.42+i*.035,["a7b747","638a42","899f42"][i%3])
 
 func leaf(length: float,ink: String) -> void:
 	var l := length
@@ -31,21 +90,26 @@ func leaf(length: float,ink: String) -> void:
 	cut([0,0,-.021*l,.36*l,0,.85*l,.016*l,.32*l],"395539",.004,.003)
 
 func bush(at: Vector3,size: float) -> void:
+	contact(at,size*.89,size*.51)
 	place(at,size,rng.randf_range(-.55,.55))
 	var base := frame
 	var colors := ["245444","47784b","91a849","c3be57","649664"]
 	var start := rng.randi_range(0,3)
-	for i in 9:
+	for i in 7:
 		frame = base.translated_local(Vector3(0,0,i*.025)).rotated_local(Vector3.BACK,rng.randf_range(-1.28,1.28))
+		flat = i < 5
 		leaf(rng.randf_range(.4,1.05),colors[(start+i/3)%5])
+	flat = false
 
 func pine(at: Vector3,size: float) -> void:
+	contact(at,size*.86,size*.54)
 	for i in 3:
 		place(at,size,i*PI/3+.25)
 		rect(-.1,0,.2,1,"704831")
 		cut([0,4,-.55,2.61,-.31,2.71,-.85,1.62,-.51,1.78,-1.12,.57,-.43,.76,0,.54,.61,.75,1.06,.61,.48,1.84,.8,1.67,.29,2.79,.53,2.62],["275446","487354","62834c"][i])
 
 func house(at: Vector3,size: float,yaw: float,red: bool) -> void:
+	contact(at,size*2.47,size*.82,yaw)
 	place(at,size,yaw)
 	var base := frame
 	cut([-1.4,0,1.4,0,1.4,1.52,0,2.7,-1.4,1.52],"ffe1ac",0,2.15)
@@ -103,18 +167,20 @@ func ground() -> void:
 func forest() -> void:
 	rng.seed = 476
 	ground()
-	for row in 4:
-		for i in range(-6,7):
+	flat = true
+	for row in 3:
+		for i in range(-4,5):
 			tree(Vector3(i*3.6+rng.randf_range(-1,1),0,-9-row*3.6),rng.randf_range(1.4,2.4),rng.randf_range(-.45,.45),true)
+	flat = false
 	house(Vector3(2.06,0,-2.8),1.07,-.32,true)
 	house(Vector3(-2.1,0,-5.2),.8,.27,false)
 	for side in [-1,1]:
 		for j in 5:
 			pine(Vector3(side*(4.5+rng.randf_range(0,2)),0,-6+j*1.7),rng.randf_range(.75,1.24))
-		tree(Vector3(side*4.66,0,2.5),1.17,side*-.27)
+		tree(Vector3(side*4.46,0,2.84),1.18,side*-.18)
 		tree(Vector3(side*4.7,0,-3),1.15,side*.28)
 		tree(Vector3(side*2.8,0,-7.2),1.32,0.0)
-		for i in 60:
+		for i in 40:
 			var z := rng.randf_range(-7,7)
 			var x: float = side*rng.randf_range(2.9,7)
 			if absf(z)>.62:
@@ -145,3 +211,16 @@ func puppet() -> void:
 		oval(.095*side+.02,.78,.023,.036,"341e25",.19)
 		oval(.145*side+.02,.718,.037,.021,"f28462",.19)
 	oval(0,.535,.055,.056,"ffca45",.2)
+
+func gate_half(side: int) -> void:
+	for i in 4:
+		var x := side*(i*.22+.02)
+		var y := .93-i*.087
+		cut([x,0,x,y,x+side*.095,y+.14,x+side*.19,y,x+side*.19,0],"99442b",0,.078)
+	for y in [.16,.62]:
+		rect(minf(0,side*.91),y,.91,.094,"662e20",.05)
+	if side == -1: oval(.16*side,.48,.062,.062,"ffd662",.11)
+
+func star() -> void:
+	cut([0,.37,.09,.12,.29,0,.09,-.1,0,-.37,-.09,-.1,-.29,0,-.09,.12],"994825")
+	cut([0,.28,.06,.08,.21,0,.06,-.06,0,-.28,-.06,-.06,-.21,0,-.06,.08],"ffcf48",.047)

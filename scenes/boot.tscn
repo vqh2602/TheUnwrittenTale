@@ -1,7 +1,21 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://content/chapters/ch01/levels/l001.tscn" id="1"]
+[ext_resource type="Script" path="res://game/boot.gd" id="1"]
+[ext_resource type="AudioStream" path="res://game/audio/opening.wav" id="2"]
 
 [node name="Boot" type="Node"]
 
-[node name="Village" parent="." instance=ExtResource("1")]
+[node name="Opening" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2")
+bus = &"Music"
+
+[node name="Cover" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Book" type="Control" parent="Cover"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")

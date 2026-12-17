@@ -2,6 +2,7 @@ extends RefCounted
 
 static var material: ShaderMaterial
 var surface := SurfaceTool.new()
+var flat := false
 var frame := Transform3D.IDENTITY
 
 func _init() -> void:
@@ -28,6 +29,7 @@ func cut(points: Array, ink: String, z := 0.0, thickness := 0.035) -> void:
 	var ids := Geometry2D.triangulate_polygon(outline)
 	assert(not ids.is_empty(),str(points))
 	var tint := Color(ink)
+	var relief := not flat and thickness > .01
 	var front := PackedVector3Array()
 	var back := PackedVector3Array()
 	for v in outline:
@@ -38,7 +40,8 @@ func cut(points: Array, ink: String, z := 0.0, thickness := 0.035) -> void:
 		var b := ids[i+1]
 		var c := ids[i+2]
 		triangle(front[a],front[c],front[b],tint)
-		triangle(back[a],back[b],back[c],tint)
+		if relief: triangle(back[a],back[b],back[c],tint)
+	if not relief: return
 	for i in front.size():
 		triangle(front[i-1],front[i],back[i],tint.lightened(.14))
 		triangle(back[i],back[i-1],front[i-1],tint.lightened(.14))
@@ -48,8 +51,9 @@ func rect(x: float,y: float,w: float,h: float,ink: String,z := 0.0,d := .035) ->
 
 func oval(x: float,y: float,w: float,h: float,ink: String,z := 0.0, scallop := 0.0) -> void:
 	var points := []
-	for i in 36:
-		var angle := TAU*i/36
+	var steps := 36 if scallop > 0 and w > .5 else 16
+	for i in steps:
+		var angle := TAU*i/steps
 		var r := 1.0 + scallop*cos(9*angle)
 		points.append_array([x+w*cos(angle)*r,y+h*sin(angle)*r])
 	cut(points,ink,z)

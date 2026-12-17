@@ -7,3 +7,39 @@ Boot nạp content/chapters/ch01/levels/l001.tscn. game/village.gd điều phố
 game/art/woodland.gd dựng cảnh bằng các đường bao tự thiết kế. systems/rendering/paper.gd đùn hai mặt và mép, dùng chung shader giấy. Gộp phần tĩnh thành một mesh cho cảnh nhỏ. Cầu và Lumi có mesh riêng để chuyển động độc lập. Tách luật, bản địa hóa và LevelDefinition trước khi nhân rộng.
 
 Có thể gỡ bản thử bằng cách bỏ run/main_scene, khôi phục tên dự án và kích thước viewport mặc định. Các scene và script mới không được autoload.
+
+## Cập nhật giai đoạn 2
+
+Thay luồng thử một màn ở trên bằng ba trạng thái màn dùng chung scene l001.tscn để giữ nguyên rừng và ánh sáng khi chuyển màn. game/chapter.gd giữ ID, lời kể và gợi ý tiếng Việt tạm. game/village.gd điều phối hai thao tác mỗi màn, dựng lại trạng thái khi undo, chặn nhận lệnh lặp khi tween chạy. systems/save/progress.gd lưu ID hoàn thành theo phiên bản, ghi tệp tạm rồi đổi tên và giữ bản sao. Tệp sai phiên bản không bị ghi đè.
+
+Lớp xa và lá phụ dùng một mặt giấy hiển thị hai phía. Mép đùn giữ ở lớp gần. MultiMesh đặt bóng tiếp xúc mềm dưới gốc cây, nhà và bụi. Đèn chính dùng một bản đồ bóng trực giao cho vùng chơi nhỏ.
+
+## Ba câu đố ký ức
+
+Giữ ID và dữ liệu mở khóa cũ để người chơi có thể chọn lại các màn đã hoàn thành. Đổi quy trình hai thao tác thành mở trang, giải câu đố và nhận kết quả trong cảnh. systems/puzzle/memory.gd quản lý trạng thái và lịch sử từng nước. game/memory_page.gd vẽ trang theo trạng thái và nhận lựa chọn. game/village.gd chỉ cho Lumi đi tiếp sau khi giải đúng, ghi tiến độ sau khi hoạt cảnh kết thúc. Chọn Xem làng giữ nguyên nước đi hiện tại trong phiên. Làm lại khôi phục đề ban đầu.
+
+## Nút trong màn chơi
+
+PaperButton vẽ biểu tượng bằng nét mực trên nền kem. Hành động chính giữ nhãn chữ ở góc phải dưới. Góc trái dưới dành cho lịch sử, chỉ hiện khi có thể hoàn tác. Chạm lời thoại để ẩn. Trên mobile dùng nút tối thiểu 80 đơn vị canvas và thu trang ghép theo vùng an toàn.
+
+## Mở sách và tiếng bấm
+
+Boot tải tài nguyên làng bằng ResourceLoader trên luồng nền. Bìa hiển thị trạng thái tải, cho chạm hoặc nhấn Enter để rút ngắn hoạt ảnh và chặn thao tác vào làng đến khi chuyển cảnh xong. Giữ phần tạo node và mesh trên luồng chính.
+
+Hai âm thanh tổng hợp bằng Python chuẩn, tạo lại với `python3 tools/synthesize_audio.py` rồi import Godot. Nhạc mở sách dùng bus Music. Nút, phím tắt và ô giải đố dùng chung tiếng gõ 130 ms trên bus UI, tối đa ba tiếng đồng thời. Tách thao tác người chơi khỏi việc tự đặt lại màn để tránh phát hai lần.
+
+## Tiếp tục hành trình
+
+Sau bìa sách, chọn ID đầu tiên chưa hoàn thành theo thứ tự LEVELS trong tệp lưu v1. Khi hết nội dung thử, khôi phục vị trí sau cổng mở. Chơi lại giữ nguyên danh sách hoàn thành. Nhật ký chỉ hiện kết truyện cho màn đã qua. Xem trang khác giữ trạng thái câu đố cho đến khi người chơi xác nhận đổi màn.
+
+## Lời dẫn và lật chương
+
+Lưu cờ tùy chọn `intro_seen` trong hồ sơ v1 sau khi người chơi xác nhận Bắt đầu, kể cả khi chưa giải màn nào. Hồ sơ cũ có màn hoàn thành tiếp tục như trước. Không ghi đè phiên bản lưu chưa hỗ trợ. Mở nhật ký luôn trở về chương đang chơi. Lật trang chỉ thay đổi phần đang đọc và giữ nguyên lựa chọn khi lật lại.
+
+## Chương I · Cô bé giấy
+
+Đề xuất một chú chim giấy ở bờ suối làm NPC tùy chọn. Chạm chim để xem manh mối bằng chữ kể cả khi tắt tiếng. Giữ cuộc gặp người hàng xóm ở màn 04. Tên Lumi hiện trên mặt sau khi ghép xong P073. Sáu đèn vẽ trên giấy báo trước màn 02. Lưu khi cảnh kết thúc để người chơi có thể hoàn tác trong lúc lật tranh. Dùng một kênh phát hiệu ứng và một kênh nhạc riêng trong cảnh để giới hạn âm thanh chồng lên nhau.
+
+## Chương I · Lối đi đầu tiên
+
+Cho chim giấy đi cùng Lumi đến bờ suối và gợi ý bằng chữ. Giữ luật đảo trạng thái đèn kề nhau. Mũi chỉ xuất hiện theo thứ tự từ bờ gần đến bờ xa rồi Lumi mới sang suối. Chỉ lưu tiến độ sau khi Lumi qua bờ. Hoàn tác trong cảnh trả cả Lumi, đèn và cây cầu về trạng thái trước nước đi cuối.

@@ -1,0 +1,56 @@
+extends RefCounted
+
+const PROLOGUE := """Ngày xưa, trong cuốn sách của Người Kể Chuyện, mỗi sáng đều bắt đầu bằng tiếng chuông làng.
+
+Rồi một ngày, Người Kể Chuyện biến mất. Màu mực nhạt dần, những con đường rách đôi. Dân làng quên cả tên mình.
+
+Bên bờ suối, một cô bé áo đỏ tỉnh giấc. Giữa sáu mảnh giấy lấp lánh, cô nhận ra một góc áo quen thuộc. Biết đâu, khi ghép chúng lại, cô sẽ nhớ mình là ai…"""
+
+const CHAPTERS := [
+	["I","Ngôi làng ngủ quên",""],
+	["II","Khu rừng biết đi","Mỗi lần ngoảnh lại, lối mòn đã nằm dưới một tán cây khác."],
+	["III","Dòng sông bị xé","Một con thuyền giấy nằm im nơi mép nước. Bờ bên kia đã trôi đi đâu?"],
+	["IV","Thị trấn đồng hồ","Kim phút dừng giữa hai vạch mực. Cả thị trấn chờ một tiếng tích tắc."],
+	["V","Thung lũng nấm khổng lồ","Dưới tán nấm cao hơn mái nhà, một cánh cửa bé bằng chiếc lá hé mở."],
+	["VI","Ngọn núi mùa đông","Trên đỉnh núi, tuyết phủ kín con đường đón nắng mai."],
+	["VII","Quần đảo trên mây","Gió lật một góc trời. Những hòn đảo giấy chầm chậm xoay mình."],
+	["VIII","Vương quốc dưới nước","Sau làn nước xanh, những ô cửa sổ thấp thoáng giữa dòng chảy."],
+	["IX","Khu rừng không có bóng","Nắng đã lên cao. Dưới chân cây, chẳng có một chiếc bóng nào."],
+	["X","Thư viện ký ức","Có tiếng lật giấy giữa những giá sách vắng người."],
+	["XI","Thế giới bị tẩy xóa","Con đường mờ dần, chỉ còn những vụn tẩy nhỏ trên nền giấy."],
+	["XII","Trang sách cuối cùng","Ở cuối cuốn sách, một trang giấy vẫn đang chờ."],
+]
+
+const LEVELS := [
+	{
+		"id":"ch01_l001", "title":"Cô bé giấy",
+		"recap":"Cô bé áp mảnh áo đỏ vào chỗ rách cuối cùng. Từ trong tranh, một cô bé giống hệt cô nhìn ra.\n\n“Lumi.” Cô đọc khẽ cái tên sau bức tranh. Dưới dòng chữ ấy là sáu chiếc đèn lồng.",
+		"intro":"“Mảnh áo đỏ này… giống áo mình quá!”  Chạm vào chim hoặc ngôi sao.",
+		"action":"Ghép tranh", "heading":"Bức chân dung bị xé",
+		"rule":"Chọn hai mảnh để đổi chỗ. Nối những đường viền bị đứt.",
+		"bird":"Chú chim nghiêng đầu nhìn mảnh trăng. “Trăng ở phía trên, bên trái nhỉ?”",
+		"inscription":"Tên em là",
+		"hints":["Hãy nhìn đường chân trời và lối đi dưới chân cô bé.","Tìm mảnh trăng, chiếc mũ đỏ và mái nhà ở hàng trên.","Đặt trăng bên trái, mũ đỏ ở giữa, mái nhà bên phải. Nối các nét xuống hàng dưới.","Đổi lần lượt các cặp ô %s."],
+		"end":"“Lumi… Mình tên là Lumi.”  Nhưng sáu chiếc đèn này dẫn đi đâu?"
+	},
+	{
+		"id":"ch01_l002", "title":"Lối đi đầu tiên",
+		"recap":"Lumi nghiêng bức tranh trên mặt suối. Sáu bóng đèn lung linh theo từng gợn nước.\n\nKhi ngọn đèn cuối cùng sáng lên, một sợi chỉ vàng khâu liền hai bờ. Bên kia suối, bốn con dấu hiện trên cổng làng.",
+		"intro":"Lumi nghiêng tấm tranh. Những đốm sáng trên giấy in xuống mặt suối.",
+		"action":"Thắp đèn", "heading":"Sáu đốm lửa",
+		"rule":"Thắp sáng cả sáu đèn. Chạm một đèn sẽ đảo cả nó và các đèn sát bên.",
+		"bird":"Chú chim nhảy theo gợn nước. Lumi nhận ra mỗi đèn làm đổi cả những đèn sát bên.",
+		"hints":["Nhìn những đèn đang tắt. Mỗi lượt có thể đổi nhiều đèn cùng lúc.","Đèn ở mép chỉ có một đèn hàng xóm.","Thử suy từ trái sang phải. Muốn sửa đèn vừa bỏ lại, hãy dùng đèn ngay bên phải nó.","Từ trạng thái hiện tại, chạm lần lượt đèn %s."],
+		"end":"Ánh đèn khâu liền lối đi. Trên cổng hiện ra bốn con dấu."
+	},
+	{
+		"id":"ch01_l003", "title":"Cánh cổng gãy",
+		"recap":"Lumi ghé tai vào ổ khóa. Cô lần lượt chạm vào bốn con dấu, nhắc lại lời hẹn của làng.\n\nCánh cổng mở ra. Từ phía bên kia, một giọng nói cất lên. “Lumi, cháu còn nhớ tên ta không?”",
+		"intro":"Lumi nghe tiếng thì thầm từ ổ khóa. “Hãy đọc đúng lời hẹn của làng.”",
+		"action":"Giải mật mã", "heading":"Lời hẹn trên cổng",
+		"rule":"Chọn bốn dấu theo thứ tự. Chạm lại một dấu đã chọn để rút nó ra.",
+		"clues":["Lá đứng ngay trước Chuông.","Trăng đứng sau Chuông nhưng trước Sao."],
+		"hints":["Hai dấu nào phải đi liền nhau?","Cả Trăng và Sao đều đứng sau cặp Lá và Chuông.","Thứ tự là Lá, Chuông, Trăng, Sao."],
+		"end":"Cánh cổng bật mở. “Lumi, cháu còn nhớ tên ta không?”"
+	}
+]

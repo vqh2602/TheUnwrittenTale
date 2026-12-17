@@ -1,20 +1,57 @@
 # Tiến độ 17/12/2026
 
-Phase 0 đã import và chạy boot. Phase 1 đang chỉnh mỹ thuật. ch01_l001 IMPLEMENTED ở mức prototype. Cảnh thử có thể chơi riêng. Chưa tính là màn hoàn chỉnh theo tiêu chí chiến dịch.
+[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có ba màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 3/600, màn đã triển khai 3/600, màn chơi được 3/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/19 mục kiểm kê theo nhóm.
 
-Kịch bản chi tiết 0/600, scene triển khai 1/600, màn chơi đủ quy trình 0/600, QA 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/5 mục kiểm kê theo nhóm. Chưa tạo các màn còn lại.
-
-Godot 4.8 Metal Mobile trên M1 Pro, tests/prototype.gd trả mã 0, PASS cho đổi góc, ghép đường, đến nhà, hoàn tác sau khi đến và hủy giữa lượt. Ảnh 1280 × 720. Số draw call tại thời điểm ghi lần lượt 10, 10, 8, 10. Chưa đo tốc độ khung hình ổn định.
-
-| Tiêu chí | Đánh giá | Bằng chứng |
+| ID | Trạng thái | Luật và bằng chứng |
 |---|---|---|
-| Hình khối giấy | PASS | [Góc xoay](screenshots/gameplay-rotated.png) thấy cạnh mái, lớp lá và mép cầu |
-| Cây | FAIL | [Góc thấp](screenshots/forest-cinematic.png) có tán chồng nhưng thân lặp cùng đường bao và thiếu khe sâu so với ảnh 02 |
-| Vật liệu | PASS | Mặt giấy mờ có hạt nhỏ, không bóng nhựa ở cả ba góc |
-| Chiều sâu | FAIL | Rừng xa có sương, cây trước đổi vị trí tương đối khi xoay nhưng bóng tiếp xúc dưới bụi và chân cây còn yếu |
-| Gameplay | PASS | [Góc rộng](screenshots/gameplay-wide.png) và góc xoay cho thấy Lumi, đường và cầu rõ như yêu cầu bố cục ảnh 01 |
-| Cinematic | PASS | Hai thân cây đóng khung góc thấp, thấy lối đi và nhà sáng. Độ đa dạng lá còn kém ảnh 02 |
-| Tương tác | PASS | [Sau khi ghép](screenshots/restored.png) cầu nối hai bờ, Lumi đến cửa, nút báo hoàn tác |
-| Hiệu năng | NOT VERIFIED | Thiếu profile trên thiết bị đích |
+| ch01_l001 | PLAYABLE | [Cô bé giấy](screenshots/ch01_l001/puzzle.png) · Đổi chỗ sáu mảnh để [khôi phục chân dung](screenshots/ch01_l001/restored.png) |
+| ch01_l002 | PLAYABLE | [Lối đi đầu tiên](screenshots/ch01_l002/puzzle.png) · Đảo trạng thái đèn kề nhau để thắp sáng cả sáu đèn |
+| ch01_l003 | PLAYABLE | [Cánh cổng gãy](screenshots/seals.png) · Suy ra thứ tự bốn con dấu từ hai manh mối để [vào làng](screenshots/arrival.png) |
 
-Tiếp theo ưu tiên biến thể thân cây, khe vân và bóng tiếp xúc trước khi mở rộng vertical slice.
+Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của ba màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
+
+## So sánh mỹ thuật
+
+Giữ [ảnh cũ](screenshots/baseline/gameplay-wide.png) để đối chiếu. PASS dưới đây là tự đánh giá bản thử.
+
+| Tiêu chí | Kết quả | Bằng chứng |
+|---|---|---|
+| Hình khối giấy | PASS | [Góc xoay](screenshots/gameplay-rotated.png) thấy mép cầu, mái và từng lớp thân |
+| Cây | PASS | [Góc rộng](screenshots/gameplay-wide.png) có rễ xòe, vân theo thân cong và mắt gỗ trên cây bên phải |
+| Chất liệu | PASS | Bề mặt mờ, hạt giấy nhẹ trên tán lá |
+| Chiều sâu | PASS | Bóng dưới gốc, bụi và chân nhà, cây dịch tương đối theo camera, lớp sương xa |
+| Gameplay | PASS | Nhìn rõ Lumi và mảnh đường ở hai góc cao. Góc rộng còn che một phần mái đỏ |
+| Cinematic | PASS | [Góc thấp](screenshots/forest-cinematic.png) có cành lá đóng khung, lối đi giữa hai nhà, rừng phía sau. Lá vẫn ít chi tiết hơn ảnh 02 |
+| Tương tác | PASS | Bấm vật thể ở góc mặc định và hoàn thành cả ba màn trong test |
+| Hiệu năng | NOT VERIFIED | Apple M1 Pro, Metal Mobile 1280 × 720, mesh cảnh tĩnh 43.773 tam giác, 15–71 draw call ở các khung chụp. Chưa đo p95, bộ nhớ, nhiệt hoặc thiết bị di động |
+
+Tiếp theo cần playtest điều khiển, kiểm tra thiết bị thật và chuyển định nghĩa màn sang Resource trước khi mở rộng.
+
+## Điều khiển trong màn chơi
+
+Godot 4.8, Apple M1 Pro, Metal Mobile. tests/prototype.gd PASS cả ba màn bằng chuột, gồm đổi góc, ẩn thoại, mở và đóng trang, gợi ý, hoàn tác, làm lại và chuyển màn. 15–89 draw calls tại các khung chụp. [Màn đầu](screenshots/hud/first-step.png) và [gợi ý dài](screenshots/hud/portrait-hint.png) giữ trống vùng thao tác. [Góc rộng](screenshots/hud/gameplay-wide.png), [góc xoay](screenshots/hud/gameplay-rotated.png) và [góc thấp](screenshots/hud/forest-cinematic.png) đều thấy rõ Lumi và cầu. Giữ nguyên đánh giá mỹ thuật và số màn.
+
+## Mở đầu và âm thanh
+
+[Ảnh mở sách](screenshots/opening.png) từ Godot 4.8 Mobile Metal, Apple M1 Pro, 47 draw calls ở khung hình này. Kiểm thử headless `tests/prototype.gd` qua màn tải, xác nhận nút khóa im lặng, chọn màn phát tiếng và hoàn thành ba màn. Chưa đánh giá cảm nhận âm thanh trên thiết bị.
+
+## Lời dẫn và nhật ký chương
+
+[Lời dẫn lần đầu](screenshots/prologue.png) giới thiệu Người Kể Chuyện, ngôi làng và mảnh áo đỏ. [Trang Chương II](screenshots/chapter-two.png) minh họa cách đọc trước. Ba màn chơi được vẫn thuộc Chương I. Chạy `Godot --headless --script tests/story_flow.gd` để kiểm tra lần mở thứ hai, vuốt trang, giới hạn 12 chương và hồ sơ cũ.
+
+## ch01_l001 · Bản được duyệt ngày 17/12/2026
+
+- [Bờ suối](screenshots/ch01_l001/bank.png), [góc xoay](screenshots/ch01_l001/view1.png) và [góc thấp](screenshots/ch01_l001/view2.png) đạt tự kiểm tra bố cục. Thấy chim, Lumi, sao và các lớp cây ở cả ba góc. Tán lá vẫn đơn giản hơn ảnh rừng tham chiếu.
+- [Chạm chim](screenshots/ch01_l001/bird.png) hoặc mở tranh trực tiếp. Đổi ô 1–2, 2–4, 3–6, 4–5 từ trạng thái đầu. Gợi ý cuối tính lại theo từng lượt. [Lật tranh](screenshots/ch01_l001/name.png) rồi [nhớ tên](screenshots/ch01_l001/ending.png). Chưa đo thời lượng chơi độc lập.
+- Godot 4.8 Mobile Metal trên M1 Pro, 1280×720. Ghi 566 khung hình ở 30 fps cố định. 62 draw calls ở bờ suối, 81 khi ghép và 88 ở mặt sau. GPU trung bình 3,42 ms trong lần quay. Chưa đo p95 hoặc nhiệt trên thiết bị di động.
+- Headless kiểm tra 720 hoán vị, hoàn tác khi đang lật, lưu và chuyển màn. Tạo lại âm thanh bằng `python3 -B tools/portrait_audio.py`. Ghi lại bản duyệt với hồ sơ tạm riêng bằng lệnh sau.
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --path . --resolution 1280x720 --write-movie /tmp/tale-portrait.avi --fixed-fps 30 --script tests/portrait_review.gd
+```
+
+## ch01_l002 · Bản chờ duyệt ngày 17/12/2026
+
+- [Bờ suối](screenshots/ch01_l002/bank.png), [góc xoay](screenshots/ch01_l002/view1.png) và [góc thấp](screenshots/ch01_l002/view2.png) cho thấy Lumi và chim giấy. Phản chiếu dễ đọc hơn từ góc gameplay cao.
+- [Câu đố sáu đèn](screenshots/ch01_l002/puzzle.png), [mũi chỉ đầu tiên](screenshots/ch01_l002/stitches.png) và [Lumi sang bờ bên kia](screenshots/ch01_l002/ending.png). Lời giải từ đầu là 2, 4, 5. Bốn cấp gợi ý, cấp cuối tính lại theo trạng thái hiện tại.
+- Headless PASS cả 64 trạng thái gợi ý, hoàn tác giữa cảnh qua cầu, lưu và mở màn 03. Godot 4.8 Mobile Metal, M1 Pro, 1280×720. Bản quay có 54 draw calls ở bờ suối, 95 khi ghép đèn và 75 ở cảnh kết. Chưa thử hiệu năng và trộn âm trên điện thoại.
