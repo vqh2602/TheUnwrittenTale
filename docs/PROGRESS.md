@@ -1,6 +1,6 @@
 # Tiến độ 17/12/2026
 
-[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có bốn màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 4/600, màn đã triển khai 4/600, màn chơi được 4/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/28 mục kiểm kê theo nhóm.
+[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có năm màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 5/600, màn đã triển khai 5/600, màn chơi được 5/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/29 mục kiểm kê theo nhóm.
 
 | ID | Trạng thái | Luật và bằng chứng |
 |---|---|---|
@@ -8,8 +8,9 @@
 | ch01_l002 | PLAYABLE | [Lối đi đầu tiên](screenshots/ch01_l002/puzzle.png) · Đảo trạng thái đèn kề nhau để thắp sáng cả sáu đèn |
 | ch01_l003 | PLAYABLE | [Cánh cổng gãy](screenshots/ch01_l003/puzzle.png) · Suy ra thứ tự bốn con dấu từ hai manh mối để [vào làng](screenshots/ch01_l003/arrival.png) |
 | ch01_l004 | PLAYABLE | [Người hàng xóm](screenshots/ch01_l004/porch.png) · Đối chiếu đồ trong túi áo với lời kể để [tìm tạp dề](screenshots/ch01_l004/puzzle.png) |
+| ch01_l005 | PLAYABLE | [Khu vườn lộn xộn](screenshots/ch01_l005/garden.png) · Đổi chỗ và xoay lá để ghép bóng thành giọt nước |
 
-Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của bốn màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
+Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của năm màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
 
 ## So sánh mỹ thuật
 
@@ -69,9 +70,15 @@ Godot 4.8, Apple M1 Pro, Metal Mobile. tests/prototype.gd PASS cả ba màn bằ
 - [Góc rộng](screenshots/wind/wide.png), [góc xoay](screenshots/wind/rotated.png), [góc thấp trước cơn gió](screenshots/wind/before.png) và [lá bay qua đường](screenshots/wind/gust.png). Cảnh làng của cả ba màn dùng chung hiệu ứng.
 - Godot 4.8 Mobile Metal, M1 Pro, 1280×720. Góc thấp có 62 draw calls trước cơn gió và 63 khi lá bay. Kiểm tra một cơn gió tự chạy, thu hồi lá khi cơn kết thúc và hoãn cơn mới trong trang ghép tranh. Bộ kiểm thử ba màn vẫn PASS.
 
-## ch01_l004 · Bản chờ duyệt
+## ch01_l004 · Bản được duyệt
 
 - [Hiên nhà](screenshots/ch01_l004/porch.png), [góc xoay](screenshots/ch01_l004/view1.png) và [góc thấp](screenshots/ch01_l004/view2.png). Bàn trà có hai tách và một ghế trống. Chạm người hàng xóm để nghe câu dẫn bằng chữ.
 - [Đối chiếu túi áo](screenshots/ch01_l004/puzzle.png). Đáp án là áo khoác → người giao thư, tạp dề → người làm vườn, áo gile → thợ bánh. Có bốn cấp gợi ý, [phản hồi khi ghép sai](screenshots/ch01_l004/wrong_match.png), hoàn tác và làm lại.
 - [Trả tạp dề và tìm thấy gói hạt](screenshots/ch01_l004/ending.png). Lưu sau khi hiệu ứng hoàn tất. Tiến độ cũ có ba màn hoàn thành tự mở màn 04.
 - Godot 4.8 Metal Mobile, M1 Pro, 1280×720. 64 draw calls ở hiên nhà và 95 khi mở câu đố, 115 tại khung báo ghép sai. Đã thử với chuột của kịch bản kiểm thử, chưa thử trên điện thoại.
+
+## ch01_l005 · Bản chờ duyệt
+
+- [Khu vườn](screenshots/ch01_l005/garden.png), [góc xoay](screenshots/ch01_l005/view1.png), [góc thấp](screenshots/ch01_l005/view2.png), [bảng xếp chậu](screenshots/ch01_l005/puzzle.png) và [giọt nước](screenshots/ch01_l005/drop.png).
+- Đổi chậu 1 với 2, rồi 2 với 3. Xoay lá ở chậu 1 và 3. Bốn cấp gợi ý hỗ trợ xem lại, hoàn tác và làm lại.
+- Đã kiểm tra cả thao tác, hoàn tác trong cảnh hiện giọt nước và lưu tiến độ. Quay trực tiếp bằng Godot 4.8 Mobile Metal trên M1 Pro, 1280×720. Chưa thử trên điện thoại.

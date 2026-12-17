@@ -66,5 +66,15 @@ const LEVELS := [
 		"clues":["Tôi dùng dây để buộc túi bột.","Tôi cất hạt giống để mai gieo.","Tôi giữ khăn kẻ lau dấu mực."],
 		"hints":["Nhìn các món đồ trong túi. Món nào chỉ xuất hiện đúng một lần?","Tìm người nhắc đến hạt giống. Chiếc áo của họ chỉ có thể là một trong ba chiếc.","Hai chiếc có vụn bánh. Dây buộc và khăn kẻ sẽ giúp cháu phân biệt.","Các cặp còn thiếu"],
 		"end":"“Đúng chiếc tạp dề ấy rồi. Sáng mai mình đem gói hạt ra vườn nhé.”"
+	},
+	{
+		"id":"ch01_l005", "title":"Khu vườn lộn xộn",
+		"recap":"Lumi mang gói hạt ra vườn. Bác làm vườn chỉ cô cách nhìn mép bóng lá. Khi ba bóng ghép thành một giọt nước, họ tìm được dấu chỉ về phía giếng cũ.",
+		"intro":"Bác làm vườn nhìn ba chiếc chậu. “Ta nhớ trên tường từng có hình một giọt nước.”",
+		"neighbor":"“Cháu thử ghép các mép thẳng lại xem. Chậu xoay nghiêng sẽ cho bóng hẹp hơn.”",
+		"action":"Xếp chậu", "heading":"Giọt nước trên tường",
+		"rule":"Chọn hai chậu để đổi chỗ. Dùng nút Xoay để đổi hướng lá.",
+		"hints":["Nhìn mép các bóng. Hình giọt nước có chóp nhọn và đáy tròn.","Đặt mảnh có hai mép thẳng ở giữa.","Để mép cong hướng ra ngoài. Xoay lá hẹp để bóng rộng ra.","Các bước còn lại"],
+		"end":"“Một giọt nước!” Bác chỉ về lối cỏ cao. “Giếng cũ ở phía ấy.”"
 	}
 ]

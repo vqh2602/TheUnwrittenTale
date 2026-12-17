@@ -1,9 +1,10 @@
 extends RefCounted
 
-enum Kind { PORTRAIT, LANTERNS, SEALS, POCKETS }
-const INITIAL := [[4,0,5,1,3,2], [0,0,1,1,1,0], [], [-1,-1,-1]]
+enum Kind { PORTRAIT, LANTERNS, SEALS, POCKETS, SHADOWS }
+const INITIAL := [[4,0,5,1,3,2], [0,0,1,1,1,0], [], [-1,-1,-1], [2,0,1,1,0,1]]
 const SEALS := ["Sao","Chuông","Lá","Trăng"]
 const ORDER := [2,1,3,0]
+const GARDEN_SOLUTION := [0,1,2,0,0,0]
 const POCKET_OWNERS := [2,1,0]
 var kind: int
 var cells: Array
@@ -22,10 +23,26 @@ func solved() -> bool:
 		Kind.LANTERNS: return not cells.has(0)
 		Kind.SEALS: return cells == ORDER
 		Kind.POCKETS: return cells == POCKET_OWNERS
+		Kind.SHADOWS: return cells == GARDEN_SOLUTION
 	return false
 
 func choose(i: int) -> void:
 	if i < 0 or i >= (4 if kind == Kind.SEALS else 6) or solved(): return
+	if kind == Kind.SHADOWS:
+		if i >= 3:
+			history.append(cells.duplicate())
+			cells[cells[i-3]+3] ^= 1
+		elif selected == i:
+			selected = -1
+		elif selected < 0:
+			selected = i
+		else:
+			history.append(cells.duplicate())
+			var old: int = cells[i]
+			cells[i] = cells[selected]
+			cells[selected] = old
+			selected = -1
+		return
 	if kind == Kind.POCKETS:
 		if i < 3:
 			selected = -1 if selected == i else i

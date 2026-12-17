@@ -13,3 +13,4 @@
 - Màn 03 hiện dùng phụ đề cho lời người lạ. Chưa thử cảm ứng, mức âm và hiệu năng trên điện thoại.
 - Đã quay chuyển động và kiểm tra tín hiệu âm thanh gió trên macOS. Chưa cân âm lượng và đo hiệu năng trên thiết bị di động.
 - Màn 04 dùng lời thoại dạng chữ. Chưa thử cảm ứng, cân âm và hiệu năng trên điện thoại.
+- Màn 05 dùng bóng hình học trên tường. Chưa thử cảm ứng và hiệu năng trên điện thoại.

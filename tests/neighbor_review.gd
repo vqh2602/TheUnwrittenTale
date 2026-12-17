@@ -63,7 +63,7 @@ func run() -> void:
 	village = Village.instantiate()
 	village.save_path = path
 	root.add_child(village)
-	assert(village.level == 3 and village.solved and village.neighbor_scene.seed_packet.visible)
+	assert(village.level == 4 and not village.solved)
 	village.select_level(3)
 	assert(not village.solved and not village.neighbor_scene.seed_packet.visible)
 	village.act()

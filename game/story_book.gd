@@ -47,7 +47,7 @@ func _ready() -> void:
 	story.add_theme_constant_override("line_spacing",1)
 	for i in LEVELS.size():
 		var entry := Button.new()
-		text_button(entry,Vector2(50,147+i*57),Vector2(378,52))
+		text_button(entry,Vector2(50,147+i*47),Vector2(378,44))
 		entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		entry.pressed.connect(turn.bind(i))
 		entries.append(entry)
@@ -187,8 +187,8 @@ func _draw() -> void:
 	for i in 23:
 		draw_line(Vector2(478,0),Vector2(478,492),Color("78482008"),2.0*(23-i))
 	if chapter_index == 0:
-		draw_rect(Rect2(49,147+selected*57,378,52),Color("e8d5a6"))
-		draw_rect(Rect2(49,147+selected*57,5,52),BRICK)
+		draw_rect(Rect2(49,147+selected*47,378,44),Color("e8d5a6"))
+		draw_rect(Rect2(49,147+selected*47,5,44),BRICK)
 	else:
 		draw_string(font,Vector2(0,294),CHAPTERS[chapter_index][0],HORIZONTAL_ALIGNMENT_CENTER,478,96,Color("c5a06a"))
 		for x in [110,368]:

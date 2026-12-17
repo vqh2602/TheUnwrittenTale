@@ -58,6 +58,7 @@ func setup(index: int, data: Dictionary) -> void:
 			Puzzle.Kind.PORTRAIT: slots.append(Rect2(112+(i%3)*201,100+(i/3)*181,198,178))
 			Puzzle.Kind.LANTERNS: slots.append(Rect2(58+i*119,132,111,247))
 			Puzzle.Kind.SEALS: slots.append(Rect2(78+i*171,228,155,146))
+			Puzzle.Kind.SHADOWS: slots.append(Rect2(133+(i%3)*188,348 if i<3 else 413,180,50))
 			Puzzle.Kind.POCKETS:
 				slots.append(Rect2(45+(i%3)*247,110 if i<3 else 315,240,192 if i<3 else 124))
 	queue_redraw()
@@ -103,6 +104,7 @@ func _draw() -> void:
 		Puzzle.Kind.LANTERNS: lanterns()
 		Puzzle.Kind.SEALS: seals()
 		Puzzle.Kind.POCKETS: pockets()
+		Puzzle.Kind.SHADOWS: garden_shadows()
 	if puzzle.solved():
 		panel(Rect2(213,463,398,36),Color("244f41"))
 		line_of_text("Ký ức đã trở về",488,20,PAPER)
@@ -236,3 +238,20 @@ func pockets() -> void:
 		line_of_text("Có cặp chưa khớp lời kể. Chọn lại áo để sửa.",473,20,RED)
 	elif not puzzle.solved():
 		line_of_text("Chọn một chiếc áo" if puzzle.selected < 0 else "Ai đã để những món này trong túi?",473,20,INK)
+
+func garden_shadows() -> void:
+	const Garden = preload("res://game/garden_scene.gd")
+	panel(Rect2(232,109,360,226),Color("e8c895"))
+	for i in 3:
+		var plant: int = puzzle.cells[i]
+		var points := Garden.silhouette(plant,i,puzzle.cells[plant+3] == 1)
+		for j in points.size():
+			points[j] = Vector2(412,250)+Vector2(points[j].x,-points[j].y)*92
+		draw_colored_polygon(points,Color("5b6050"))
+		var x := slots[i].get_center().x
+		panel(slots[i],RED if puzzle.selected == i else Color("31564a"))
+		line_of_text("%d   Chậu %d" % [i+1,i+1],380,20,PAPER,x)
+		panel(slots[i+3],Color("e6c899"))
+		line_of_text("%d   Xoay lá" % (i+4),446,20,INK,x)
+	if not puzzle.solved():
+		line_of_text("Chọn chậu thứ hai" if puzzle.selected >= 0 else "Ghép ba bóng thành một giọt nước",486,19,INK)

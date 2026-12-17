@@ -19,6 +19,7 @@ var hint := 0
 var showing_solution := false
 var solved := false
 var busy := false
+var garden := preload("res://game/garden_scene.gd").new()
 var neighbor_scene := preload("res://game/neighbor_scene.gd").new()
 var gate_scene := preload("res://game/gate_scene.gd").new()
 var lanterns := preload("res://game/lantern_scene.gd").new()
@@ -101,6 +102,7 @@ func _ready() -> void:
 	add_child(lanterns)
 	add_child(gate_scene)
 	add_child(neighbor_scene)
+	add_child(garden)
 	for side in [-1,1]:
 		var gate := Art.new()
 		gate.gate_half(-side)
@@ -111,7 +113,9 @@ func _ready() -> void:
 	load_level(mini(next,LEVELS.size()-1))
 	if next == LEVELS.size():
 		solved = true
-		neighbor_scene.show_reward()
+		page.puzzle.cells = page.puzzle.GARDEN_SOLUTION.duplicate()
+		garden.sync(page.puzzle.cells)
+		garden.finish_drop()
 		say(LEVELS[level].end)
 		refresh()
 
@@ -239,6 +243,12 @@ func load_level(index: int) -> void:
 
 func set_view(index: int) -> void:
 	view = index
+	if level == 4:
+		var garden_views := [Vector3(-1.17,3.72,1.58),Vector3(-3.52,3.05,1.24),Vector3(-1.78,1.68,1.5)]
+		camera.position = garden_views[view]
+		camera.fov = 43
+		camera.look_at(Vector3(-1.64,1.24,-3.02))
+		return
 	if level == 3:
 		var porch_views := [Vector3(2.18,3.75,1.75),Vector3(-1.15,3.55,1.79),Vector3(.9,1.7,3.65)]
 		camera.position = porch_views[view]
@@ -280,6 +290,7 @@ func show_hint() -> void:
 			1: line = line % ", ".join(page.puzzle.lantern_moves())
 			2: line = page.puzzle.seal_moves()
 			3: line = remaining_pocket_pairs()
+			4: line = garden_hint()
 	say(line)
 	hint = mini(LEVELS[level].hints.size()-1,hint+1)
 
@@ -291,6 +302,16 @@ func remaining_pocket_pairs() -> String:
 		if page.puzzle.cells[i] != owner:
 			pairs.append("%s → %s" % [data.garments[i],data.owners[owner]])
 	return " · ".join(pairs)
+
+func garden_hint() -> String:
+	var cells: Array = page.puzzle.cells
+	for i in 3:
+		if cells[i] != i:
+			return "Đổi chỗ chậu %d và %d để đưa mép bóng về đúng phía." % [i+1,cells.find(i)+1]
+	var turns := PackedStringArray()
+	for i in 3:
+		if cells[i+3] == 1: turns.append(str(i+1))
+	return "Xoay lá ở chậu %s để bóng đủ rộng." % ", ".join(turns)
 
 func restart() -> void:
 	reset()
@@ -320,11 +341,12 @@ func restore() -> void:
 	lanterns.reset(level == 1,page.puzzle.cells)
 	gate_scene.reset(level >= 2,page.puzzle.cells.size())
 	neighbor_scene.reset(level == 3)
+	garden.reset(level == 4,page.puzzle.cells)
 	set_view(view)
 	busy = false
 	solved = false
 	lumi.rotation.z = 0
-	lumi.position = [START,BANK,Vector3(-.34,.065,-.77),Vector3(1.31,.06,-1.91)][level]
+	lumi.position = [START,BANK,Vector3(-.34,.065,-.77),Vector3(1.31,.06,-1.91),Vector3(-.90,.06,-2.28)][level]
 	star.visible = level == 0
 	star.position = Vector3(.26,.8,.94)
 	bridge.visible = level > 0
@@ -338,6 +360,10 @@ func restore() -> void:
 	if level == 3:
 		open_gate()
 		lumi.position = Vector3(1.31,.06,-1.91)
+	elif level == 4:
+		open_gate()
+		lumi.position = Vector3(-.62,.06,-2.62)
+		gate_scene.neighbor.position = Vector3(-3.69,.06,-2.96)
 	hint_visible = false
 	say(LEVELS[level].intro)
 	refresh()
@@ -398,7 +424,7 @@ func choose(index: int) -> void:
 			gate_scene.play(gate_scene.STAMP,1.0+index*.09 if index in page.puzzle.cells else .7)
 		if showing_solution and hint_visible and not page.puzzle.solved():
 			say(page.puzzle.seal_moves())
-	else:
+	elif level == 3:
 		page.pulse_slot(index)
 		if index < 3:
 			neighbor_scene.play(preload("res://game/audio/lift.wav"))
@@ -409,6 +435,16 @@ func choose(index: int) -> void:
 				neighbor_scene.play(preload("res://game/audio/slide.wav"),.92)
 			if showing_solution and hint_visible and not page.puzzle.solved():
 				say(remaining_pocket_pairs())
+	else:
+		garden.sync(page.puzzle.cells)
+		if index >= 3:
+			garden.play(preload("res://game/audio/turn.wav"),1.25)
+		elif previous >= 0 and previous != index:
+			garden.play(preload("res://game/audio/slide.wav"),.8)
+		else:
+			garden.play(preload("res://game/audio/lift.wav"))
+		if showing_solution and hint_visible and not page.puzzle.solved():
+			say(garden_hint())
 	if not page.puzzle.solved():
 		refresh()
 		return
@@ -460,7 +496,7 @@ func choose(index: int) -> void:
 		motion.parallel().tween_property(camera,"transform",closeup,.74)
 		motion.parallel().tween_property(gate_scene.neighbor,"rotation:z",.13,.3).set_delay(.3)
 		motion.tween_property(gate_scene.neighbor,"rotation:z",0.0,.3)
-	else:
+	elif level == 3:
 		motion.tween_callback(neighbor_scene.play.bind(preload("res://game/audio/turn.wav")))
 		motion.tween_property(neighbor_scene.apron,"position",neighbor_scene.APRON_FOUND,.84)
 		motion.parallel().tween_property(neighbor_scene.apron,"rotation:z",-.13,.55)
@@ -470,6 +506,12 @@ func choose(index: int) -> void:
 		motion.tween_property(neighbor_scene.seed_packet,"position:y",neighbor_scene.SEED_FOUND.y,.54)
 		motion.parallel().tween_property(gate_scene.neighbor,"rotation:z",.12,.35)
 		motion.tween_property(gate_scene.neighbor,"rotation:z",0.0,.34)
+	else:
+		motion.tween_property(camera,"fov",camera.fov-4,.65)
+		motion.tween_callback(garden.finish_drop)
+		motion.tween_callback(garden.play.bind(preload("res://game/audio/found_apron.wav"),1.16))
+		motion.tween_property(lumi,"rotation:z",-.11,.25)
+		motion.tween_property(lumi,"rotation:z",0.0,.25)
 	motion.tween_callback(finish_step)
 
 func reveal_crossing() -> void:
@@ -517,10 +559,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if level >= 2 and event.position.distance_to(camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.64)) < 55:
 				say(LEVELS[level].end)
 			return
-		if level == 3:
+		if level >= 3:
 			var npc := camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.59)
 			if event.position.distance_to(npc) < 48:
-				neighbor_scene.set_second_cup()
+				if level == 3: neighbor_scene.set_second_cup()
 				say(LEVELS[level].neighbor)
 				return
 		if level < 2:
@@ -533,7 +575,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.position.distance_to(camera.unproject_position(piece.global_position)) < 32:
 					act()
 					return
-		var targets := [[star],[bridge],gates,[neighbor_scene.garment_rack]][level] as Array
+		var targets := [[star],[bridge],gates,[neighbor_scene.garment_rack],[garden.wall]][level] as Array
 		var best := 84.0
 		var selected := -1
 		for i in targets.size():

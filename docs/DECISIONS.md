@@ -55,3 +55,7 @@ Gán độ uốn theo độ cao từng đỉnh để giữ gốc cây, bụi và
 ## Chương I · Người hàng xóm
 
 Dùng P081. Người chơi đọc lời kể và đối chiếu những món đồ trùng giữa ba túi. Hạt giống xác định chiếc tạp dề. Dây buộc và khăn kẻ phân biệt hai áo còn lại. Hai tách trà và ghế trống gieo chi tiết cho EM01. Gói hạt gợi đường đến khu vườn. Lời người hàng xóm hiển thị bằng chữ.
+
+## Chương I · Khu vườn lộn xộn
+
+Dùng P019 trong khu vườn cạnh làng. Mỗi chậu có hai hướng xoay. Bóng được tính từ cùng đường viền lá và hệ số thu chiều ngang, rồi vẽ trên tường và bảng thao tác. Điều kiện hoàn thành dựa vào thứ tự và hướng chậu để không phụ thuộc độ phân giải bóng của renderer. Dùng lại âm thanh giấy và đổi cao độ cho thao tác chậu.
