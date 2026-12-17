@@ -25,3 +25,5 @@ game/audio/gate_latch.wav,tools/gate_audio.py,project,project,pending,pending,PR
 game/audio/gate_hinge.wav,tools/gate_audio.py,project,project,pending,pending,PROTOTYPE
 game/village_wind.gd,procedural paper leaves,project,project,pending,pending,PROTOTYPE
 game/audio/village_wind.wav,tools/wind_audio.py,project,project,pending,pending,PROTOTYPE
+game/neighbor_scene.gd,procedural props and animation,project,project,pending,pending,PROTOTYPE
+game/audio/found_apron.wav,tools/neighbor_audio.py,project,project,pending,pending,PROTOTYPE

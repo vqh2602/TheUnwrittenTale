@@ -13,3 +13,4 @@
 - Duyệt bản chơi thử màn 01. Màn 02 thêm chim giấy, phản chiếu đèn theo trạng thái, bốn cấp gợi ý, hiệu ứng khâu đường và âm thanh.
 - Duyệt bản chơi thử màn 02. Màn 03 thêm phản hồi con dấu, bốn cấp gợi ý, hiệu ứng dựng và mở cổng, âm thanh thao tác và cảnh gặp người lạ.
 - Cảnh làng có gió nhẹ làm rung tán cây, cỏ và hoa. Gió mạnh theo đợt cuốn lá giấy qua đường, kèm tiếng gió và lá xào xạc.
+- Thêm Chương I màn 04 Người hàng xóm, cảnh bàn trà, câu đố đối chiếu ba túi áo, hiệu ứng và âm thanh trả tạp dề. Mở màn từ cổng làng và từ tiến độ đã lưu.

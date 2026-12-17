@@ -52,5 +52,19 @@ const LEVELS := [
 		"clues":["Lá đứng ngay trước Chuông.","Trăng đứng sau Chuông nhưng trước Sao."],
 		"hints":["Đọc cả hai dòng khắc trên ổ khóa.","Tìm hai dấu phải đứng sát nhau.","Xem cặp Lá và Chuông là một khối. Sau khối đó còn Trăng và Sao.","Các bước còn lại"],
 		"end":"Người lạ khẽ hỏi: “Lumi, cháu còn nhớ tên ta không?”"
+	},
+	{
+		"id":"ch01_l004", "title":"Người hàng xóm",
+		"recap":"Người hàng xóm đặt hai tách trà, rồi đưa Lumi ba chiếc áo có nhãn đã bạc trắng. Lumi đối chiếu lời kể với những món trong túi và tìm được tạp dề của bác làm vườn. Trong túi còn một gói hạt chưa gieo.",
+		"intro":"“Cháu vào đi, Lumi.” Bà đặt thêm một tách trà bên chiếc ghế trống.",
+		"neighbor":"“Ba chiếc áo đều mất nhãn. Cháu xem giúp ta, ai đã để lại những món này?”",
+		"action":"Xem các túi áo", "heading":"Những chiếc nhãn bạc màu",
+		"rule":"Chọn một chiếc áo rồi chọn người có đồ trong túi áo đó.",
+		"garments":["Áo khoác","Tạp dề","Áo gile"],
+		"contents":[["Vụn bánh","Khăn kẻ"],["Hạt giống","Khăn kẻ"],["Vụn bánh","Dây buộc"]],
+		"owners":["Thợ bánh","Người làm vườn","Người giao thư"],
+		"clues":["Tôi dùng dây để buộc túi bột.","Tôi cất hạt giống để mai gieo.","Tôi giữ khăn kẻ lau dấu mực."],
+		"hints":["Nhìn các món đồ trong túi. Món nào chỉ xuất hiện đúng một lần?","Tìm người nhắc đến hạt giống. Chiếc áo của họ chỉ có thể là một trong ba chiếc.","Hai chiếc có vụn bánh. Dây buộc và khăn kẻ sẽ giúp cháu phân biệt.","Các cặp còn thiếu"],
+		"end":"“Đúng chiếc tạp dề ấy rồi. Sáng mai mình đem gói hạt ra vườn nhé.”"
 	}
 ]

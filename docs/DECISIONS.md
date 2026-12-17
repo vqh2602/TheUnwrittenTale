@@ -51,3 +51,7 @@ Dùng hai lời khắc của P082 để suy ra Lá → Chuông → Trăng → Sa
 ## Gió trong cảnh làng
 
 Gán độ uốn theo độ cao từng đỉnh để giữ gốc cây, bụi và hoa cố định trên nền. Dùng shader chung cho mesh cảnh làng và một MultiMesh chứa 12 lá giấy tái sử dụng. Cơn đầu xuất hiện sau khoảng 6 giây ngắm cảnh. Các cơn sau nghỉ 14–23 giây. Dừng đếm khi xem nhật ký, giải đố hoặc trong đoạn chuyển cảnh. Tiếng gió phát riêng qua kênh Ambience.
+
+## Chương I · Người hàng xóm
+
+Dùng P081. Người chơi đọc lời kể và đối chiếu những món đồ trùng giữa ba túi. Hạt giống xác định chiếc tạp dề. Dây buộc và khăn kẻ phân biệt hai áo còn lại. Hai tách trà và ghế trống gieo chi tiết cho EM01. Gói hạt gợi đường đến khu vườn. Lời người hàng xóm hiển thị bằng chữ.

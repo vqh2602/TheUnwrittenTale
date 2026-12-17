@@ -17,11 +17,12 @@
 
 ## Trạng thái hiện tại (Prototype Chương I)
 
-Bản thử hiện có **3/600 màn chơi được** thuộc Chương I (`Ngôi làng ngủ quên`) trên cùng một cảnh làng giấy thủ công:
+Bản thử hiện có **4/600 màn chơi được** thuộc Chương I (`Ngôi làng ngủ quên`) trên cùng một cảnh làng giấy thủ công:
 
 1. `ch01_l001` — **Cô bé giấy:** Đổi chỗ 6 mảnh để khôi phục chân dung.
 2. `ch01_l002` — **Lối đi đầu tiên:** Thắp sáng 6 đèn liên kết bằng cách đảo trạng thái đèn kề nhau.
 3. `ch01_l003` — **Cánh cổng gãy:** Suy luận thứ tự 4 con dấu từ 2 manh mối để vào làng.
+4. `ch01_l004` — **Người hàng xóm.** Đọc lời kể và đối chiếu đồ trong ba túi áo.
 
 Tiến độ lưu tự động tại `user://village_v1.json` (có bản sao dự phòng). Chơi lại không làm khóa màn đã mở.
 
@@ -32,7 +33,7 @@ Tiến độ lưu tự động tại `user://village_v1.json` (có bản sao d�
 1. Mở [project.godot](project.godot) bằng **Godot 4.8 stable** và nhấn **F5**.
 2. Lần đầu mở game: đọc lời dẫn và chọn **Bắt đầu** (hoặc nhấn `Enter`). Các lần sau game tự mở đoạn đường tiếp theo chưa hoàn thành.
 3. Điều khiển:
-   - **Chuột / Chạm:** Bấm vào ngôi sao, mảnh giấy, cánh cổng, mảnh tranh, đèn hoặc con dấu để tương tác.
+   - **Chuột / Chạm:** Bấm vào ngôi sao, mảnh giấy, cánh cổng, mảnh tranh, đèn, con dấu, người hàng xóm hoặc giá áo để tương tác.
    - **Bàn phím:** `Enter` (hành động chính), `1–6` (chọn ô/đèn/dấu trong câu đố), `Esc` (hoàn tác), `R` (làm lại), `H` (xem lần lượt 4 cấp gợi ý), `M` (mở/đóng Nhật ký), `→` (đổi góc nhìn).
    - **Nhật ký:** Vuốt ngang, bấm **Chương trước / Chương sau** hoặc dùng `←` `→` để lật chương (Chương II–XII hiện chỉ có lời dẫn).
 

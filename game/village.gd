@@ -19,6 +19,7 @@ var hint := 0
 var showing_solution := false
 var solved := false
 var busy := false
+var neighbor_scene := preload("res://game/neighbor_scene.gd").new()
 var gate_scene := preload("res://game/gate_scene.gd").new()
 var lanterns := preload("res://game/lantern_scene.gd").new()
 var portrait := preload("res://game/portrait_scene.gd").new()
@@ -99,6 +100,7 @@ func _ready() -> void:
 	add_child(portrait)
 	add_child(lanterns)
 	add_child(gate_scene)
+	add_child(neighbor_scene)
 	for side in [-1,1]:
 		var gate := Art.new()
 		gate.gate_half(-side)
@@ -109,7 +111,7 @@ func _ready() -> void:
 	load_level(mini(next,LEVELS.size()-1))
 	if next == LEVELS.size():
 		solved = true
-		open_gate()
+		neighbor_scene.show_reward()
 		say(LEVELS[level].end)
 		refresh()
 
@@ -237,6 +239,12 @@ func load_level(index: int) -> void:
 
 func set_view(index: int) -> void:
 	view = index
+	if level == 3:
+		var porch_views := [Vector3(2.18,3.75,1.75),Vector3(-1.15,3.55,1.79),Vector3(.9,1.7,3.65)]
+		camera.position = porch_views[view]
+		camera.fov = 50 if view < 2 else 42
+		camera.look_at(Vector3(1.24,.73,-2.16))
+		return
 	camera.fov = 42 if view != 2 else 51
 	camera.position = VIEWS[view]
 	camera.look_at(Vector3(0,1.55 if view == 2 else .46,-.65))
@@ -271,8 +279,18 @@ func show_hint() -> void:
 			0: line = line % ", ".join(page.puzzle.portrait_moves())
 			1: line = line % ", ".join(page.puzzle.lantern_moves())
 			2: line = page.puzzle.seal_moves()
+			3: line = remaining_pocket_pairs()
 	say(line)
 	hint = mini(LEVELS[level].hints.size()-1,hint+1)
+
+func remaining_pocket_pairs() -> String:
+	var pairs := PackedStringArray()
+	var data: Dictionary = LEVELS[level]
+	for i in 3:
+		var owner: int = page.puzzle.POCKET_OWNERS[i]
+		if page.puzzle.cells[i] != owner:
+			pairs.append("%s → %s" % [data.garments[i],data.owners[owner]])
+	return " · ".join(pairs)
 
 func restart() -> void:
 	reset()
@@ -300,12 +318,13 @@ func restore() -> void:
 	portrait.reset(level < 2)
 	portrait.scraps.visible = level == 0
 	lanterns.reset(level == 1,page.puzzle.cells)
-	gate_scene.reset(level == 2,page.puzzle.cells.size())
+	gate_scene.reset(level >= 2,page.puzzle.cells.size())
+	neighbor_scene.reset(level == 3)
 	set_view(view)
 	busy = false
 	solved = false
 	lumi.rotation.z = 0
-	lumi.position = [START,BANK,Vector3(-.34,.065,-.77)][level]
+	lumi.position = [START,BANK,Vector3(-.34,.065,-.77),Vector3(1.31,.06,-1.91)][level]
 	star.visible = level == 0
 	star.position = Vector3(.26,.8,.94)
 	bridge.visible = level > 0
@@ -313,9 +332,12 @@ func restore() -> void:
 	bridge.position = TARGET+Vector3.UP*(.21 if level == 1 else 0.0)
 	if level == 1: bridge.hide()
 	for i in 2:
-		gates[i].visible = level == 2
+		gates[i].visible = level >= 2
 		gates[i].position = GATE+Vector3(-.89 if i == 0 else .89,0,0)
 		gates[i].rotation = Vector3(0,0,(1 if i == 0 else -1)*.91)
+	if level == 3:
+		open_gate()
+		lumi.position = Vector3(1.31,.06,-1.91)
 	hint_visible = false
 	say(LEVELS[level].intro)
 	refresh()
@@ -329,7 +351,7 @@ func refresh() -> void:
 	camera_button.visible = not page.visible and not busy
 	primary.visible = not busy
 	if solved:
-		primary.text = "Màn tiếp" if level < 2 else "Xem nhật ký"
+		primary.text = "Màn tiếp" if level+1 < LEVELS.size() else "Xem nhật ký"
 	else:
 		primary.text = "Xem làng" if page.visible else LEVELS[level].action
 	primary.accessibility_name = primary.text
@@ -339,7 +361,7 @@ func act() -> void:
 	if busy or menu.visible: return
 	tap.play()
 	if solved:
-		if level == 2: show_book()
+		if level+1 >= LEVELS.size(): show_book()
 		else: load_level(level+1)
 		return
 	page.visible = not page.visible
@@ -367,7 +389,7 @@ func choose(index: int) -> void:
 		page.pulse_slot(index)
 		if showing_solution and hint_visible and not page.puzzle.solved():
 			say(LEVELS[1].hints[3] % ", ".join(page.puzzle.lantern_moves()))
-	else:
+	elif level == 2:
 		gate_scene.sync_seals(page.puzzle.cells.size())
 		page.pulse_slot(index)
 		if page.puzzle.cells.size() == 4 and not page.puzzle.solved():
@@ -376,6 +398,17 @@ func choose(index: int) -> void:
 			gate_scene.play(gate_scene.STAMP,1.0+index*.09 if index in page.puzzle.cells else .7)
 		if showing_solution and hint_visible and not page.puzzle.solved():
 			say(page.puzzle.seal_moves())
+	else:
+		page.pulse_slot(index)
+		if index < 3:
+			neighbor_scene.play(preload("res://game/audio/lift.wav"))
+		elif previous >= 0:
+			if not page.puzzle.cells.has(-1) and not page.puzzle.solved():
+				neighbor_scene.play(gate_scene.MISMATCH)
+			else:
+				neighbor_scene.play(preload("res://game/audio/slide.wav"),.92)
+			if showing_solution and hint_visible and not page.puzzle.solved():
+				say(remaining_pocket_pairs())
 	if not page.puzzle.solved():
 		refresh()
 		return
@@ -409,7 +442,7 @@ func choose(index: int) -> void:
 		for i in range(1,11):
 			var z := BANK.z-i*.171
 			motion.tween_property(lumi,"position",Vector3(.24+sin(z*1.15)*.75,.065+.04*(i%2),z),.105)
-	else:
+	elif level == 2:
 		motion.tween_callback(gate_scene.play.bind(gate_scene.LATCH))
 		motion.tween_property(camera,"fov",camera.fov-5,.65)
 		motion.parallel().tween_property(gates[0],"rotation:z",0.0,.44)
@@ -427,6 +460,16 @@ func choose(index: int) -> void:
 		motion.parallel().tween_property(camera,"transform",closeup,.74)
 		motion.parallel().tween_property(gate_scene.neighbor,"rotation:z",.13,.3).set_delay(.3)
 		motion.tween_property(gate_scene.neighbor,"rotation:z",0.0,.3)
+	else:
+		motion.tween_callback(neighbor_scene.play.bind(preload("res://game/audio/turn.wav")))
+		motion.tween_property(neighbor_scene.apron,"position",neighbor_scene.APRON_FOUND,.84)
+		motion.parallel().tween_property(neighbor_scene.apron,"rotation:z",-.13,.55)
+		motion.parallel().tween_property(camera,"fov",camera.fov-5,.84)
+		motion.tween_callback(neighbor_scene.seed_packet.show)
+		motion.tween_callback(neighbor_scene.play.bind(preload("res://game/audio/found_apron.wav")))
+		motion.tween_property(neighbor_scene.seed_packet,"position:y",neighbor_scene.SEED_FOUND.y,.54)
+		motion.parallel().tween_property(gate_scene.neighbor,"rotation:z",.12,.35)
+		motion.tween_property(gate_scene.neighbor,"rotation:z",0.0,.34)
 	motion.tween_callback(finish_step)
 
 func reveal_crossing() -> void:
@@ -471,9 +514,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not page.visible:
 		if busy: return
 		if solved:
-			if level == 2 and event.position.distance_to(camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.64)) < 55:
+			if level >= 2 and event.position.distance_to(camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.64)) < 55:
 				say(LEVELS[level].end)
 			return
+		if level == 3:
+			var npc := camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.59)
+			if event.position.distance_to(npc) < 48:
+				neighbor_scene.set_second_cup()
+				say(LEVELS[level].neighbor)
+				return
 		if level < 2:
 			var center := camera.unproject_position(portrait.robin.global_position+Vector3.UP*.32)
 			if event.position.distance_to(center) < 46:
@@ -484,7 +533,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.position.distance_to(camera.unproject_position(piece.global_position)) < 32:
 					act()
 					return
-		var targets := [[star],[bridge],gates][level] as Array
+		var targets := [[star],[bridge],gates,[neighbor_scene.garment_rack]][level] as Array
 		var best := 84.0
 		var selected := -1
 		for i in targets.size():

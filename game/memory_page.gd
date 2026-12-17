@@ -58,6 +58,8 @@ func setup(index: int, data: Dictionary) -> void:
 			Puzzle.Kind.PORTRAIT: slots.append(Rect2(112+(i%3)*201,100+(i/3)*181,198,178))
 			Puzzle.Kind.LANTERNS: slots.append(Rect2(58+i*119,132,111,247))
 			Puzzle.Kind.SEALS: slots.append(Rect2(78+i*171,228,155,146))
+			Puzzle.Kind.POCKETS:
+				slots.append(Rect2(45+(i%3)*247,110 if i<3 else 315,240,192 if i<3 else 124))
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -100,6 +102,7 @@ func _draw() -> void:
 		Puzzle.Kind.PORTRAIT: portrait()
 		Puzzle.Kind.LANTERNS: lanterns()
 		Puzzle.Kind.SEALS: seals()
+		Puzzle.Kind.POCKETS: pockets()
 	if puzzle.solved():
 		panel(Rect2(213,463,398,36),Color("244f41"))
 		line_of_text("Ký ức đã trở về",488,20,PAPER)
@@ -193,3 +196,43 @@ func draw_keepsake() -> void:
 		panel(Rect2(x-25,y-25,50,50),RED,15)
 		panel(Rect2(x-15,y-25,30,50),Color("e98b3b"),14)
 		panel(Rect2(x-6,y-25,12,50),GOLD,6)
+
+func pockets() -> void:
+	for i in 3:
+		var box := slots[i]
+		var x := box.get_center().x
+		panel(box,Color("ead7b3"))
+		if puzzle.selected == i or (last_slot == i and slot_flash > 0):
+			draw_rect(box.grow(-3),RED,false,3,true)
+		line_of_text("%d  %s" % [i+1,story.garments[i]],139,20,INK,x)
+		var center := Vector2(x,192)
+		var outline := PackedVector2Array()
+		var points := [
+			[Vector2(-21,-32),Vector2(-45,-22),Vector2(-52,14),Vector2(-34,22),Vector2(-25,5),Vector2(-25,36),Vector2(25,36),Vector2(25,5),Vector2(34,22),Vector2(52,14),Vector2(45,-22),Vector2(21,-32),Vector2(0,-18)],
+			[Vector2(-15,-35),Vector2(-21,-8),Vector2(-42,32),Vector2(0,38),Vector2(42,32),Vector2(21,-8),Vector2(15,-35)],
+			[Vector2(-24,-35),Vector2(-42,-28),Vector2(-33,-5),Vector2(-34,34),Vector2(34,34),Vector2(33,-5),Vector2(42,-28),Vector2(24,-35),Vector2(0,-5)]
+		]
+		for point: Vector2 in points[i]:
+			outline.append(center+point)
+		draw_colored_polygon(outline,[Color("496b67"),Color("a45836"),Color("72634a")][i])
+		draw_rect(Rect2(center+Vector2(-13,3),Vector2(26,19)),Color("d7b784"),false,2)
+		draw_rect(Rect2(center+Vector2(8,-22),Vector2(12,8)),PAPER)
+		line_of_text("  ·  ".join(story.contents[i]),252,19,INK,x)
+		var who: int = puzzle.cells[i]
+		line_of_text("Chưa ghép" if who < 0 else story.owners[who],281,17,RED,x)
+		var role := slots[i+3]
+		panel(role,Color("294d41"))
+		line_of_text("%d  %s" % [i+4,story.owners[i]],349,20,PAPER,x)
+		var clue: String = story.clues[i]
+		var words := clue.split(" ")
+		var split := 0
+		var length := 0
+		while split < words.size() and length+words[split].length() <= 23:
+			length += words[split].length()+1
+			split += 1
+		line_of_text(" ".join(words.slice(0,split)),381,17,PAPER,x)
+		line_of_text(" ".join(words.slice(split)),404,17,PAPER,x)
+	if not puzzle.cells.has(-1) and not puzzle.solved():
+		line_of_text("Có cặp chưa khớp lời kể. Chọn lại áo để sửa.",473,20,RED)
+	elif not puzzle.solved():
+		line_of_text("Chọn một chiếc áo" if puzzle.selected < 0 else "Ai đã để những món này trong túi?",473,20,INK)
