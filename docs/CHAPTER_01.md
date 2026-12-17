@@ -8,7 +8,7 @@ Màn 01–03 đã chơi được. Các màn 04–50 dưới đây là đề cư�
 
 Mỗi màn đặt một câu hỏi có thể trả lời từ những gì người chơi thấy, nghe hoặc đọc được. Tìm cách diễn đạt bằng vật dụng trong cảnh trước khi mở trang giải đố. Đường liền lại hay cánh cửa mở ra là phần thưởng. Nếu bấm liên tiếp nút hành động chính mà vẫn qua được màn thì cần sửa lại thử thách.
 
-Luân phiên ghép hình, nhận dạng quy luật, suy luận từ lời kể, ghi nhớ có thể xem lại, sắp xếp không gian và lập kế hoạch. Khi một kiểu chơi trở lại, thay đổi dữ kiện hoặc cách suy luận. Thiết kế mỗi màn với hoàn tác, làm lại và bốn cấp gợi ý theo [Puzzle System V2.0](puzzle/PUZZLE_MECHANICS_CATALOG.md). Màn 01 và 02 có bốn cấp gợi ý. Màn 03 hiện có ba cấp. Câu đố âm thanh có ký hiệu tương đương, không bắt buộc phản ứng nhanh. Màn cuối mỗi hồi kết hợp kỹ năng đã học.
+Luân phiên ghép hình, nhận dạng quy luật, suy luận từ lời kể, ghi nhớ có thể xem lại, sắp xếp không gian và lập kế hoạch. Khi một kiểu chơi trở lại, thay đổi dữ kiện hoặc cách suy luận. Thiết kế mỗi màn với hoàn tác, làm lại và bốn cấp gợi ý theo [Puzzle System V2.0](puzzle/PUZZLE_MECHANICS_CATALOG.md). Cả ba màn đầu có bốn cấp gợi ý. Câu đố âm thanh có ký hiệu tương đương, không bắt buộc phản ứng nhanh. Màn cuối mỗi hồi kết hợp kỹ năng đã học.
 
 ## Hồi 1 · Tên trên mặt sau
 

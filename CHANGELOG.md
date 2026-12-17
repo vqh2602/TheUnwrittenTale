@@ -11,3 +11,5 @@
 - Thêm lời dẫn khi mở game lần đầu. Nhật ký hỗ trợ lật qua 12 chương bằng vuốt, nút hoặc phím mũi tên và giữ nguyên nước giải đố.
 - Chương I màn 01 có chim giấy tương tác, sáu mảnh giấy nổi, bốn cấp gợi ý, cảnh lật chân dung, nhạc hộp và âm thanh thao tác. Thêm kiểm thử 720 hoán vị và hoàn tác giữa cảnh.
 - Duyệt bản chơi thử màn 01. Màn 02 thêm chim giấy, phản chiếu đèn theo trạng thái, bốn cấp gợi ý, hiệu ứng khâu đường và âm thanh.
+- Duyệt bản chơi thử màn 02. Màn 03 thêm phản hồi con dấu, bốn cấp gợi ý, hiệu ứng dựng và mở cổng, âm thanh thao tác và cảnh gặp người lạ.
+- Cảnh làng có gió nhẹ làm rung tán cây, cỏ và hoa. Gió mạnh theo đợt cuốn lá giấy qua đường, kèm tiếng gió và lá xào xạc.

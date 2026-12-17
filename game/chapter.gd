@@ -50,7 +50,7 @@ const LEVELS := [
 		"action":"Giải mật mã", "heading":"Lời hẹn trên cổng",
 		"rule":"Chọn bốn dấu theo thứ tự. Chạm lại một dấu đã chọn để rút nó ra.",
 		"clues":["Lá đứng ngay trước Chuông.","Trăng đứng sau Chuông nhưng trước Sao."],
-		"hints":["Hai dấu nào phải đi liền nhau?","Cả Trăng và Sao đều đứng sau cặp Lá và Chuông.","Thứ tự là Lá, Chuông, Trăng, Sao."],
-		"end":"Cánh cổng bật mở. “Lumi, cháu còn nhớ tên ta không?”"
+		"hints":["Đọc cả hai dòng khắc trên ổ khóa.","Tìm hai dấu phải đứng sát nhau.","Xem cặp Lá và Chuông là một khối. Sau khối đó còn Trăng và Sao.","Các bước còn lại"],
+		"end":"Người lạ khẽ hỏi: “Lumi, cháu còn nhớ tên ta không?”"
 	}
 ]

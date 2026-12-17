@@ -76,3 +76,15 @@ func lantern_moves() -> PackedStringArray:
 			if presses[i]: result.append(str(i+1))
 		return result
 	return []
+
+func seal_moves() -> String:
+	var prefix := 0
+	while prefix < cells.size() and cells[prefix] == ORDER[prefix]:
+		prefix += 1
+	var remove := PackedStringArray()
+	var add := PackedStringArray()
+	for i in range(prefix,cells.size()): remove.append(SEALS[cells[i]])
+	for i in range(prefix,ORDER.size()): add.append(SEALS[ORDER[i]])
+	var placement := "Chạm lần lượt %s." % ", ".join(add)
+	if remove.is_empty(): return placement
+	return "Rút %s. %s" % [", ".join(remove),placement]

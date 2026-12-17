@@ -24,19 +24,19 @@ func animate_pick() -> void:
 	pulse = create_tween()
 	pulse.tween_property(self,"lift",0.0,.19)
 
-var last_lamp := -1
-var lamp_flash := 0.0:
+var last_slot := -1
+var slot_flash := 0.0:
 	set(value):
-		lamp_flash = value
+		slot_flash = value
 		queue_redraw()
-var light_tween: Tween
+var slot_tween: Tween
 
-func animate_lights(index: int) -> void:
-	last_lamp = index
-	if light_tween: light_tween.kill()
-	lamp_flash = 1.0
-	light_tween = create_tween()
-	light_tween.tween_property(self,"lamp_flash",0.0,.4)
+func pulse_slot(index: int) -> void:
+	last_slot = index
+	if slot_tween: slot_tween.kill()
+	slot_flash = 1.0
+	slot_tween = create_tween()
+	slot_tween.tween_property(self,"slot_flash",0.0,.4)
 
 var story: Dictionary
 var slots: Array[Rect2] = []
@@ -50,7 +50,7 @@ func _ready() -> void:
 
 func setup(index: int, data: Dictionary) -> void:
 	story = data
-	last_lamp = -1
+	last_slot = -1
 	puzzle.start(index)
 	slots.clear()
 	for i in (4 if index == Puzzle.Kind.SEALS else 6):
@@ -130,8 +130,8 @@ func lanterns() -> void:
 		var on: bool = puzzle.cells[i] == 1
 		var y := 244.0+(i%2)*24
 		draw_line(Vector2(x,145),Vector2(x,y+88),Color("e3a355"),4)
-		if last_lamp >= 0 and absi(last_lamp-i) <= 1 and lamp_flash > 0:
-			draw_arc(Vector2(x,y),59-lamp_flash*7,0,TAU,36,Color(1,.93,.68,lamp_flash),3,true)
+		if last_slot >= 0 and absi(last_slot-i) <= 1 and slot_flash > 0:
+			draw_arc(Vector2(x,y),59-slot_flash*7,0,TAU,36,Color(1,.93,.68,slot_flash),3,true)
 		if on: draw_circle(Vector2(x,y),65,Color("ffbf341a"))
 		panel(Rect2(x-33,y-63,66,126),Color("ad5631"),5)
 		panel(Rect2(x-46,y-52,92,104),GOLD if on else Color("627575"),29)
@@ -148,6 +148,8 @@ func seals() -> void:
 		var pos := puzzle.cells.find(i)
 		var color := RED if pos >= 0 else Color("245346")
 		panel(slots[i],color)
+		if last_slot == i and slot_flash > 0:
+			draw_rect(slots[i].grow(-4),Color(1,.89,.58,slot_flash),false,3,true)
 		var center := Vector2(x,283)
 		match i:
 			0:

@@ -10,3 +10,5 @@
 - Bản chơi thử màn 01 đã được duyệt. Đã kiểm tra tín hiệu trong video, chưa cân âm trên loa điện thoại. Chưa có tùy chọn giảm chuyển động cho cảnh lật tranh.
 - tests/prototype.gd báo RefCounted còn lại khi thoát headless sau khi tải lại làng nhiều lần. Chưa xác định nguyên nhân. Không thấy cảnh báo này khi quay riêng màn 01 bằng Metal.
 - Màn 02 kiểm thử bằng chuột mô phỏng và ghi video có âm thanh từ Godot. Chưa nghe thử mức âm trên loa điện thoại.
+- Màn 03 hiện dùng phụ đề cho lời người lạ. Chưa thử cảm ứng, mức âm và hiệu năng trên điện thoại.
+- Đã quay chuyển động và kiểm tra tín hiệu âm thanh gió trên macOS. Chưa cân âm lượng và đo hiệu năng trên thiết bị di động.

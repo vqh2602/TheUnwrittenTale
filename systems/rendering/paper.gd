@@ -3,6 +3,8 @@ extends RefCounted
 static var material: ShaderMaterial
 var surface := SurfaceTool.new()
 var flat := false
+var wind_response := 0.0
+var wind_root_y := 0.0
 var frame := Transform3D.IDENTITY
 
 func _init() -> void:
@@ -17,8 +19,11 @@ func place(at: Vector3, size := 1.0, yaw := 0.0) -> void:
 
 func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color) -> void:
 	surface.set_normal((c-a).cross(b-a).normalized())
-	surface.set_color(tint.srgb_to_linear())
+	var linear := tint.srgb_to_linear()
 	for v in [a,b,c]:
+		# The opaque shader uses vertex alpha as the flex weight.
+		var weight := wind_response * maxf(0.0,v.y-wind_root_y)
+		surface.set_color(Color(linear.r,linear.g,linear.b,minf(weight,1.0)))
 		surface.add_vertex(v)
 
 # Coordinates are in the sheet's local plane. Positive depth faces the viewer.

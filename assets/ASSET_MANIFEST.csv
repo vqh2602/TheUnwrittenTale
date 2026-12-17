@@ -18,3 +18,10 @@ game/lantern_scene.gd,procedural,project,project,pending,pending,PROTOTYPE
 game/audio/wick.wav,tools/lantern_audio.py,project,project,pending,pending,PROTOTYPE
 game/audio/stitch.wav,tools/lantern_audio.py,project,project,pending,pending,PROTOTYPE
 game/audio/crossing.wav,tools/lantern_audio.py,project,project,pending,pending,PROTOTYPE
+game/gate_scene.gd,procedural,project,project,pending,pending,PROTOTYPE
+game/audio/seal_stamp.wav,tools/gate_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/seal_mismatch.wav,tools/gate_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/gate_latch.wav,tools/gate_audio.py,project,project,pending,pending,PROTOTYPE
+game/audio/gate_hinge.wav,tools/gate_audio.py,project,project,pending,pending,PROTOTYPE
+game/village_wind.gd,procedural paper leaves,project,project,pending,pending,PROTOTYPE
+game/audio/village_wind.wav,tools/wind_audio.py,project,project,pending,pending,PROTOTYPE

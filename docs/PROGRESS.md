@@ -1,12 +1,12 @@
 # Tiến độ 17/12/2026
 
-[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có ba màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 3/600, màn đã triển khai 3/600, màn chơi được 3/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/19 mục kiểm kê theo nhóm.
+[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có ba màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 3/600, màn đã triển khai 3/600, màn chơi được 3/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/26 mục kiểm kê theo nhóm.
 
 | ID | Trạng thái | Luật và bằng chứng |
 |---|---|---|
 | ch01_l001 | PLAYABLE | [Cô bé giấy](screenshots/ch01_l001/puzzle.png) · Đổi chỗ sáu mảnh để [khôi phục chân dung](screenshots/ch01_l001/restored.png) |
 | ch01_l002 | PLAYABLE | [Lối đi đầu tiên](screenshots/ch01_l002/puzzle.png) · Đảo trạng thái đèn kề nhau để thắp sáng cả sáu đèn |
-| ch01_l003 | PLAYABLE | [Cánh cổng gãy](screenshots/seals.png) · Suy ra thứ tự bốn con dấu từ hai manh mối để [vào làng](screenshots/arrival.png) |
+| ch01_l003 | PLAYABLE | [Cánh cổng gãy](screenshots/ch01_l003/puzzle.png) · Suy ra thứ tự bốn con dấu từ hai manh mối để [vào làng](screenshots/ch01_l003/arrival.png) |
 
 Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của ba màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
 
@@ -50,8 +50,20 @@ Godot 4.8, Apple M1 Pro, Metal Mobile. tests/prototype.gd PASS cả ba màn bằ
 /Applications/Godot.app/Contents/MacOS/Godot --path . --resolution 1280x720 --write-movie /tmp/tale-portrait.avi --fixed-fps 30 --script tests/portrait_review.gd
 ```
 
-## ch01_l002 · Bản chờ duyệt ngày 17/12/2026
+## ch01_l002 · Bản được duyệt ngày 17/12/2026
 
 - [Bờ suối](screenshots/ch01_l002/bank.png), [góc xoay](screenshots/ch01_l002/view1.png) và [góc thấp](screenshots/ch01_l002/view2.png) cho thấy Lumi và chim giấy. Phản chiếu dễ đọc hơn từ góc gameplay cao.
 - [Câu đố sáu đèn](screenshots/ch01_l002/puzzle.png), [mũi chỉ đầu tiên](screenshots/ch01_l002/stitches.png) và [Lumi sang bờ bên kia](screenshots/ch01_l002/ending.png). Lời giải từ đầu là 2, 4, 5. Bốn cấp gợi ý, cấp cuối tính lại theo trạng thái hiện tại.
 - Headless PASS cả 64 trạng thái gợi ý, hoàn tác giữa cảnh qua cầu, lưu và mở màn 03. Godot 4.8 Mobile Metal, M1 Pro, 1280×720. Bản quay có 54 draw calls ở bờ suối, 95 khi ghép đèn và 75 ở cảnh kết. Chưa thử hiệu năng và trộn âm trên điện thoại.
+
+## ch01_l003 · Bản chờ duyệt ngày 17/12/2026
+
+- [Cổng gãy](screenshots/ch01_l003/gate.png), [góc xoay](screenshots/ch01_l003/view1.png) và [góc thấp](screenshots/ch01_l003/view2.png). Ổ dấu có bốn vết dập xuất hiện theo số dấu đã đặt.
+- [Hai lời hẹn](screenshots/ch01_l003/puzzle.png) dẫn đến một thứ tự duy nhất. [Thứ tự sai](screenshots/ch01_l003/wrong_order.png) có phản hồi bằng chữ và âm thanh. Người chơi có thể rút dấu, hoàn tác, làm lại hoặc xem bốn cấp gợi ý.
+- [Hai cánh được dựng lại](screenshots/ch01_l003/opening.png) rồi xoay mở. [Người lạ](screenshots/ch01_l003/arrival.png) gọi đúng tên Lumi. Có tiếng dập dấu, báo sai, bật chốt và bản lề giấy. Lời thoại hiển thị bằng chữ.
+- Kiểm thử sai thứ tự, lấy gợi ý từ trạng thái sai, hoàn tác khi đang mở cổng, lưu xong và tải lại có NPC. Bản quay dùng Godot 4.8 Mobile Metal trên M1 Pro ở 1280×720. Chưa thử trên điện thoại.
+
+## Chuyển động gió trong cảnh làng
+
+- [Góc rộng](screenshots/wind/wide.png), [góc xoay](screenshots/wind/rotated.png), [góc thấp trước cơn gió](screenshots/wind/before.png) và [lá bay qua đường](screenshots/wind/gust.png). Cảnh làng của cả ba màn dùng chung hiệu ứng.
+- Godot 4.8 Mobile Metal, M1 Pro, 1280×720. Góc thấp có 62 draw calls trước cơn gió và 63 khi lá bay. Kiểm tra một cơn gió tự chạy, thu hồi lá khi cơn kết thúc và hoãn cơn mới trong trang ghép tranh. Bộ kiểm thử ba màn vẫn PASS.

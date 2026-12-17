@@ -1,22 +1,65 @@
-# The Unwritten Tale · Ba màn thử nghiệm
+# The Unwritten Tale
 
-Mở project.godot bằng Godot 4.8 stable, nhấn F5. Lần đầu, đọc lời dẫn và chọn **Bắt đầu** hoặc nhấn Enter. Những lần sau, game mở đoạn đường đầu tiên chưa hoàn thành. Bấm ngôi sao, mảnh giấy hoặc cánh cổng để tương tác. Ghép sáu mảnh chân dung, thắp đèn liên kết và suy luận thứ tự con dấu. Chọn **Xem làng** để tạm gấp trang mà không mất nước vừa đi. Khi hoàn thành, chọn **Màn tiếp**. Mở **Nhật ký** để đọc lại ký ức và chọn **Chơi lại**. Sau ba màn thử, Lumi đứng bên kia cổng.
-
-- Trong Nhật ký, vuốt ngang trên trang truyện, bấm **Chương trước** hoặc **Chương sau**, hoặc dùng ← → để lật chương. Chương II–XII chỉ có lời dẫn.
-- Enter thực hiện hành động chính. Khi mở câu đố, dùng phím số 1–6 hoặc bấm trực tiếp vào hình, đèn hay dấu.
-- Esc hoàn tác, R làm lại, H xem lần lượt ba gợi ý, M mở hoặc đóng nhật ký, mũi tên phải đổi góc nhìn.
-- Tiến độ hoàn thành lưu ở `user://village_v1.json`. Chơi lại không khóa màn đã mở.
-
-Xem [kịch bản 50 màn chương 1](docs/CHAPTER_01.md), [kiểm thử](docs/ENVIRONMENT.md), [tiến độ](docs/PROGRESS.md), [hạn chế](docs/KNOWN_ISSUES.md).
+> Game giải đố phiêu lưu 3D phong cách **giấy thủ công (handcrafted paper-cut diorama)** · 12 chương × 50 màn = 600 màn · Offline-first · Godot 4.8 stable.
 
 ---
 
-## Ghi chú gốc của gói agent
+## Tổng quan
 
-### PaperGame Agent v1.1
+**The Unwritten Tale** (*Câu chuyện chưa được viết*) đưa người chơi theo chân **Lumi** — cô bé giấy khoác áo choàng đỏ — bước vào cuốn sách bị bỏ dở của Người Kể Chuyện để khôi phục màu sắc, ký ức và những trang giấy bị xé rách.
 
-Giải nén vào gốc repository. Thay AGENTS.md cũ bằng bản này; bộ ảnh IMG_0683–0685 không còn là chuẩn bắt buộc. Giữ nguyên code/asset đã có và không xóa file người dùng ngoài phạm vi.
+- **Thể loại:** Cozy Environmental Puzzle Adventure / Story-driven 3D Diorama.
+- **Trải nghiệm:** Single-player, offline-first, không chiến đấu, không gacha, không quảng cáo, không ép thời gian.
+- **Quy mô mục tiêu:** 12 chương × 50 màn (600 màn), 60 màn cao trào, 3 kết thúc ở chương cuối.
+- **Công nghệ:** Godot 4.8 stable (Standard, Typed GDScript, Mobile Renderer — ưu tiên Metal/Vulkan).
 
-Prompt kích hoạt: Đọc AGENTS.md, docs/ART_DIRECTION.md và mở trực tiếp hai PNG trong docs/references. Audit game hiện tại, sửa visual prototype theo chuẩn ảnh mới; ưu tiên cây giấy nhiều lớp và chiều sâu rừng. Chụp screenshot thật, kiểm tra gate mỹ thuật rồi mới mở rộng gameplay. Không đổi phạm vi 12 chương × 50 màn hoặc công nghệ Godot.
+---
 
-Đây là chỉ dẫn Agent, không chứa game đã triển khai.
+## Trạng thái hiện tại (Prototype Chương I)
+
+Bản thử hiện có **3/600 màn chơi được** thuộc Chương I (`Ngôi làng ngủ quên`) trên cùng một cảnh làng giấy thủ công:
+
+1. `ch01_l001` — **Cô bé giấy:** Đổi chỗ 6 mảnh để khôi phục chân dung.
+2. `ch01_l002` — **Lối đi đầu tiên:** Thắp sáng 6 đèn liên kết bằng cách đảo trạng thái đèn kề nhau.
+3. `ch01_l003` — **Cánh cổng gãy:** Suy luận thứ tự 4 con dấu từ 2 manh mối để vào làng.
+
+Tiến độ lưu tự động tại `user://village_v1.json` (có bản sao dự phòng). Chơi lại không làm khóa màn đã mở.
+
+---
+
+## Cách chạy & Điều khiển
+
+1. Mở [project.godot](project.godot) bằng **Godot 4.8 stable** và nhấn **F5**.
+2. Lần đầu mở game: đọc lời dẫn và chọn **Bắt đầu** (hoặc nhấn `Enter`). Các lần sau game tự mở đoạn đường tiếp theo chưa hoàn thành.
+3. Điều khiển:
+   - **Chuột / Chạm:** Bấm vào ngôi sao, mảnh giấy, cánh cổng, mảnh tranh, đèn hoặc con dấu để tương tác.
+   - **Bàn phím:** `Enter` (hành động chính), `1–6` (chọn ô/đèn/dấu trong câu đố), `Esc` (hoàn tác), `R` (làm lại), `H` (xem lần lượt 4 cấp gợi ý), `M` (mở/đóng Nhật ký), `→` (đổi góc nhìn).
+   - **Nhật ký:** Vuốt ngang, bấm **Chương trước / Chương sau** hoặc dùng `←` `→` để lật chương (Chương II–XII hiện chỉ có lời dẫn).
+
+---
+
+## Kiểm thử tự động
+
+Chạy từ thư mục gốc chứa `project.godot` (macOS):
+
+```sh
+GODOT=/Applications/Godot.app/Contents/MacOS/Godot
+"$GODOT" --headless --import
+"$GODOT" --headless --script tests/memory_rules.gd
+"$GODOT" --headless --script tests/story_flow.gd
+"$GODOT" --headless --script tests/prototype.gd
+```
+
+Xem thêm chi tiết môi trường và lệnh xuất video/ảnh kiểm duyệt tại [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
+
+---
+
+## Tài liệu dự án
+
+- **Quy tắc làm việc & Phạm vi:** [AGENTS.md](AGENTS.md)
+- **Kiến trúc hệ thống:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Định hướng mỹ thuật (Art Bible):** [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md)
+- **Hệ thống kịch bản (600 màn):** [docs/narrative/NARRATIVE_SYSTEM_V3_1.md](docs/narrative/NARRATIVE_SYSTEM_V3_1.md)
+- **Danh mục cơ chế giải đố (P001–P120):** [docs/puzzle/PUZZLE_MECHANICS_CATALOG.md](docs/puzzle/PUZZLE_MECHANICS_CATALOG.md)
+- **Đề cương 50 màn Chương I:** [docs/CHAPTER_01.md](docs/CHAPTER_01.md)
+- **Tiến độ, Quyết định & Hạn chế:** [docs/PROGRESS.md](docs/PROGRESS.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)

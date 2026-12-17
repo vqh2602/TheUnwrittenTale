@@ -43,3 +43,11 @@ Lưu cờ tùy chọn `intro_seen` trong hồ sơ v1 sau khi người chơi xác
 ## Chương I · Lối đi đầu tiên
 
 Cho chim giấy đi cùng Lumi đến bờ suối và gợi ý bằng chữ. Giữ luật đảo trạng thái đèn kề nhau. Mũi chỉ xuất hiện theo thứ tự từ bờ gần đến bờ xa rồi Lumi mới sang suối. Chỉ lưu tiến độ sau khi Lumi qua bờ. Hoàn tác trong cảnh trả cả Lumi, đèn và cây cầu về trạng thái trước nước đi cuối.
+
+## Chương I · Cánh cổng gãy
+
+Dùng hai lời khắc của P082 để suy ra Lá → Chuông → Trăng → Sao. Bản duyệt cho người lạ xuất hiện thoáng bên hiên sau khi cổng mở. Giữ câu hỏi về tên và dành cuộc trò chuyện cho màn 04. Cảnh có thoại bằng chữ và âm thanh tương tác. Lời giải cấp bốn giữ phần đầu đã xếp đúng và chỉ rõ những dấu còn phải rút hoặc đặt.
+
+## Gió trong cảnh làng
+
+Gán độ uốn theo độ cao từng đỉnh để giữ gốc cây, bụi và hoa cố định trên nền. Dùng shader chung cho mesh cảnh làng và một MultiMesh chứa 12 lá giấy tái sử dụng. Cơn đầu xuất hiện sau khoảng 6 giây ngắm cảnh. Các cơn sau nghỉ 14–23 giây. Dừng đếm khi xem nhật ký, giải đố hoặc trong đoạn chuyển cảnh. Tiếng gió phát riêng qua kênh Ambience.

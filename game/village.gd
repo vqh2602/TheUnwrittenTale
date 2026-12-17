@@ -19,8 +19,10 @@ var hint := 0
 var showing_solution := false
 var solved := false
 var busy := false
+var gate_scene := preload("res://game/gate_scene.gd").new()
 var lanterns := preload("res://game/lantern_scene.gd").new()
 var portrait := preload("res://game/portrait_scene.gd").new()
+var wind := preload("res://game/village_wind.gd").new()
 var star: MeshInstance3D
 var gates: Array[MeshInstance3D] = []
 const PaperButton = preload("res://game/paper_button.gd")
@@ -73,6 +75,9 @@ func _ready() -> void:
 	var scenery := art.finish(self)
 	print("Scenery triangles ",scenery.mesh.surface_get_array_index_len(0)/3)
 	art.add_shadows(self)
+	wind.scenery = scenery
+	wind.can_start = func() -> bool: return bar.visible and not page.visible and not busy
+	add_child(wind)
 	var doll := Art.new()
 	doll.puppet()
 	lumi = doll.finish(self)
@@ -93,6 +98,7 @@ func _ready() -> void:
 	star = spark.finish(self)
 	add_child(portrait)
 	add_child(lanterns)
+	add_child(gate_scene)
 	for side in [-1,1]:
 		var gate := Art.new()
 		gate.gate_half(-side)
@@ -116,6 +122,7 @@ func open_gate() -> void:
 	for i in 2:
 		gates[i].rotation = Vector3(0,1.48 if i == 0 else -1.48,0)
 	lumi.position = Vector3(1.36,.06,-2.49)
+	gate_scene.reveal_neighbor()
 
 func paper_style(color: String) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -253,16 +260,17 @@ func say(line: String) -> void:
 func show_hint() -> void:
 	if solved or busy: return
 	tap.play()
-	if level < 2:
-		page.show()
-		if level == 0 and hint == 3 and page.puzzle.selected >= 0: page.puzzle.undo()
-		refresh()
+	page.show()
+	if level == 0 and hint == 3 and page.puzzle.selected >= 0: page.puzzle.undo()
+	refresh()
 	hint_visible = true
 	var line: String = LEVELS[level].hints[hint]
-	showing_solution = level < 2 and hint == 3
+	showing_solution = hint == 3
 	if showing_solution:
-		var steps := page.puzzle.portrait_moves() if level == 0 else page.puzzle.lantern_moves()
-		line = line % ", ".join(steps)
+		match level:
+			0: line = line % ", ".join(page.puzzle.portrait_moves())
+			1: line = line % ", ".join(page.puzzle.lantern_moves())
+			2: line = page.puzzle.seal_moves()
 	say(line)
 	hint = mini(LEVELS[level].hints.size()-1,hint+1)
 
@@ -292,6 +300,7 @@ func restore() -> void:
 	portrait.reset(level < 2)
 	portrait.scraps.visible = level == 0
 	lanterns.reset(level == 1,page.puzzle.cells)
+	gate_scene.reset(level == 2,page.puzzle.cells.size())
 	set_view(view)
 	busy = false
 	solved = false
@@ -355,10 +364,18 @@ func choose(index: int) -> void:
 	elif level == 1:
 		lanterns.sync_lights(page.puzzle.cells)
 		lanterns.play(preload("res://game/audio/wick.wav"),1.15 if page.puzzle.cells[index] else .76)
-		page.animate_lights(index)
+		page.pulse_slot(index)
 		if showing_solution and hint_visible and not page.puzzle.solved():
 			say(LEVELS[1].hints[3] % ", ".join(page.puzzle.lantern_moves()))
-	else: tap.play()
+	else:
+		gate_scene.sync_seals(page.puzzle.cells.size())
+		page.pulse_slot(index)
+		if page.puzzle.cells.size() == 4 and not page.puzzle.solved():
+			gate_scene.play(gate_scene.MISMATCH)
+		else:
+			gate_scene.play(gate_scene.STAMP,1.0+index*.09 if index in page.puzzle.cells else .7)
+		if showing_solution and hint_visible and not page.puzzle.solved():
+			say(page.puzzle.seal_moves())
 	if not page.puzzle.solved():
 		refresh()
 		return
@@ -393,12 +410,23 @@ func choose(index: int) -> void:
 			var z := BANK.z-i*.171
 			motion.tween_property(lumi,"position",Vector3(.24+sin(z*1.15)*.75,.065+.04*(i%2),z),.105)
 	else:
-		for i in [1,0]: motion.tween_property(gates[i],"rotation:z",0.0,.34)
-		motion.tween_interval(.21)
-		motion.tween_property(gates[0],"rotation:y",1.48,.52)
-		motion.parallel().tween_property(gates[1],"rotation:y",-1.48,.52)
+		motion.tween_callback(gate_scene.play.bind(gate_scene.LATCH))
+		motion.tween_property(camera,"fov",camera.fov-5,.65)
+		motion.parallel().tween_property(gates[0],"rotation:z",0.0,.44)
+		motion.parallel().tween_property(gates[1],"rotation:z",0.0,.44).set_delay(.14)
+		motion.tween_callback(gate_scene.plaque.hide)
+		motion.tween_callback(gate_scene.play.bind(gate_scene.HINGE))
+		motion.tween_property(gates[0],"rotation:y",1.48,.57)
+		motion.parallel().tween_property(gates[1],"rotation:y",-1.48,.57)
 		motion.tween_property(lumi,"position",Vector3(-.23,.07,-2.19),.66)
-		motion.tween_property(lumi,"position",Vector3(1.36,.06,-2.49),.64)
+		motion.tween_callback(gate_scene.enter_neighbor)
+		motion.tween_property(lumi,"position",Vector3(1.36,.06,-2.49),.74)
+		motion.parallel().tween_property(gate_scene.neighbor,"position",gate_scene.VISITOR,.74)
+		motion.parallel().tween_property(camera,"fov",camera.fov-9,.74)
+		var closeup := camera.transform.looking_at(Vector3(1.3,1.1,-2.25))
+		motion.parallel().tween_property(camera,"transform",closeup,.74)
+		motion.parallel().tween_property(gate_scene.neighbor,"rotation:z",.13,.3).set_delay(.3)
+		motion.tween_property(gate_scene.neighbor,"rotation:z",0.0,.3)
 	motion.tween_callback(finish_step)
 
 func reveal_crossing() -> void:
@@ -440,8 +468,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_R: restart()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6: choose(event.keycode-KEY_1)
 			KEY_M: open_book()
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not solved and not page.visible:
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not page.visible:
 		if busy: return
+		if solved:
+			if level == 2 and event.position.distance_to(camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.64)) < 55:
+				say(LEVELS[level].end)
+			return
 		if level < 2:
 			var center := camera.unproject_position(portrait.robin.global_position+Vector3.UP*.32)
 			if event.position.distance_to(center) < 46:
