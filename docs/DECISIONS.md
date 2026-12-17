@@ -59,3 +59,15 @@ Dùng P081. Người chơi đọc lời kể và đối chiếu những món đ�
 ## Chương I · Khu vườn lộn xộn
 
 Dùng P019 trong khu vườn cạnh làng. Mỗi chậu có hai hướng xoay. Bóng được tính từ cùng đường viền lá và hệ số thu chiều ngang, rồi vẽ trên tường và bảng thao tác. Điều kiện hoàn thành dựa vào thứ tự và hướng chậu để không phụ thuộc độ phân giải bóng của renderer. Dùng lại âm thanh giấy và đổi cao độ cho thao tác chậu.
+
+## Chương I · Chiếc giếng cạn
+
+Thiết kế theo P025 và P027. Hai bình chứa 3 và 5 cốc, rót đến khi nguồn cạn hoặc bình nhận đầy. Điều kiện nâng phao là đúng 4 cốc trong bình 5. Gợi ý cuối tìm nước đi đầu tiên trên đường giải ngắn nhất từ lượng nước hiện tại. Nước trong giếng, phao và gàu chuyển động sau khi giải đúng. Hoàn tác trong đoạn này trả lại lượng nước trước khi rót lần cuối và hạ phao.
+
+## Chương I · Những bông hoa trắng
+
+Dùng biến thể P081 với các nhóm nụ liền nhau ở đầu hàng và cột. Luống 7×6 có một cách gieo. Các ô có thể gieo hoặc đánh dấu trống. Việc đánh dấu hỗ trợ suy luận, còn mục tiêu chỉ xét những ô có mầm. Sau khi giải, các bông hoa trắng nở thành dấu chân mèo để dẫn sang tuyến tìm mèo. Giữ cùng cảnh làng và nhân vật hướng dẫn bằng chữ.
+
+## Thao tác trực tiếp ở vườn và giếng
+
+Dùng phần lá làm vùng xoay, thân chậu làm vùng đổi chỗ. Ở giếng, đồ vật chọn trước là nguồn. Điểm đến khả dụng được viền nhẹ. Có thể kéo một lượt hoặc chạm nguồn rồi đích. Giữ các hành động nội bộ để tiếp tục dùng hoàn tác, phát lại và gợi ý hiện tại.

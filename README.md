@@ -17,13 +17,15 @@
 
 ## Trạng thái hiện tại (Prototype Chương I)
 
-Bản thử hiện có **5/600 màn chơi được** thuộc Chương I (`Ngôi làng ngủ quên`) trên cùng một cảnh làng giấy thủ công:
+Bản thử hiện có **7/600 màn chơi được** thuộc Chương I (`Ngôi làng ngủ quên`) trên cùng một cảnh làng giấy thủ công:
 
 1. `ch01_l001` — **Cô bé giấy:** Đổi chỗ 6 mảnh để khôi phục chân dung.
 2. `ch01_l002` — **Lối đi đầu tiên:** Thắp sáng 6 đèn liên kết bằng cách đảo trạng thái đèn kề nhau.
 3. `ch01_l003` — **Cánh cổng gãy:** Suy luận thứ tự 4 con dấu từ 2 manh mối để vào làng.
 4. `ch01_l004` — **Người hàng xóm.** Đọc lời kể và đối chiếu đồ trong ba túi áo.
 5. `ch01_l005` — **Khu vườn lộn xộn.** Xếp và xoay chậu để ghép bóng lá.
+6. `ch01_l006` — **Chiếc giếng cạn.** Dùng hai bình để đong 4 cốc và nâng phao.
+7. `ch01_l007` — **Những bông hoa trắng.** Đọc nhóm nụ ở hàng và cột để gieo dấu chân mèo.
 
 Tiến độ lưu tự động tại `user://village_v1.json` (có bản sao dự phòng). Chơi lại không làm khóa màn đã mở.
 
@@ -36,6 +38,8 @@ Tiến độ lưu tự động tại `user://village_v1.json` (có bản sao d�
 3. Điều khiển:
    - **Chuột / Chạm:** Bấm vào ngôi sao, mảnh giấy, cánh cổng, mảnh tranh, đèn, con dấu, người hàng xóm hoặc giá áo để tương tác.
    - **Bàn phím:** `Enter` (hành động chính), `1–6` (chọn ô/đèn/dấu trong câu đố), `Esc` (hoàn tác), `R` (làm lại), `H` (xem lần lượt 4 cấp gợi ý), `M` (mở/đóng Nhật ký), `→` (đổi góc nhìn).
+   - **Màn 05–06:** Kéo vật đến đích hoặc chạm lần lượt nguồn và đích. Chạm lá để xoay.
+   - **Màn 07:** Dùng các phím mũi tên để chọn ô, Space để gieo hoặc đánh dấu và X để đổi chế độ.
    - **Nhật ký:** Vuốt ngang, bấm **Chương trước / Chương sau** hoặc dùng `←` `→` để lật chương (Chương II–XII hiện chỉ có lời dẫn).
 
 ---

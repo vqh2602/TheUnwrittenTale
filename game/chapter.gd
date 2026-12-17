@@ -73,8 +73,28 @@ const LEVELS := [
 		"intro":"Bác làm vườn nhìn ba chiếc chậu. “Ta nhớ trên tường từng có hình một giọt nước.”",
 		"neighbor":"“Cháu thử ghép các mép thẳng lại xem. Chậu xoay nghiêng sẽ cho bóng hẹp hơn.”",
 		"action":"Xếp chậu", "heading":"Giọt nước trên tường",
-		"rule":"Chọn hai chậu để đổi chỗ. Dùng nút Xoay để đổi hướng lá.",
+		"rule":"Xếp chậu để ba bóng ghép thành hình giọt nước.",
 		"hints":["Nhìn mép các bóng. Hình giọt nước có chóp nhọn và đáy tròn.","Đặt mảnh có hai mép thẳng ở giữa.","Để mép cong hướng ra ngoài. Xoay lá hẹp để bóng rộng ra.","Các bước còn lại"],
 		"end":"“Một giọt nước!” Bác chỉ về lối cỏ cao. “Giếng cũ ở phía ấy.”"
+	},
+	{
+		"id":"ch01_l006", "title":"Chiếc giếng cạn",
+		"recap":"Lumi dùng hai chiếc bình có sức chứa 3 và 5 cốc để đong đúng 4 cốc. Nước đẩy phao lên, kéo theo chiếc gàu và gói hạt mắc bên dưới.",
+		"intro":"Dưới đáy giếng còn một chiếc gàu mắc vào phao. Bác làm vườn mang đến hai chiếc bình.",
+		"neighbor":"“Lỗ rót có vạch 4 cốc. Cháu dùng máng hứng cạnh giếng để múc đầy hai bình nhé.”",
+		"action":"Đong nước", "heading":"Bốn cốc cho chiếc phao",
+		"rule":"Đong đúng 4 cốc trong bình lớn.",
+		"hints":["Bình 5 đang có bao nhiêu cốc? Bình 3 còn chỗ chứa bao nhiêu?","Thử dùng bình 3 để lấy bớt nước trong bình 5.","Nếu bình 3 đã có 2 cốc, nó chỉ nhận thêm được 1 cốc từ bình 5 đầy.","Nước đi kế tiếp"],
+		"end":"Phao nổi lên. Bên dưới gàu có một gói hạt khô. “Ta tưởng đã đánh mất nó rồi.”"
+	},
+	{
+		"id":"ch01_l007", "title":"Những bông hoa trắng",
+		"recap":"Lumi gieo gói hạt tìm được dưới giếng. Những bông hoa trắng nở thành một dấu chân mèo.",
+		"intro":"Bác làm vườn mở gói hạt. “Tờ giấy ghi số nụ ở đầu mỗi hàng và cột. Cháu xem hạt nên nằm ở đâu nhé.”",
+		"neighbor":"“Mỗi số là một nhóm hoa liền nhau. Hai nhóm luôn cách nhau ít nhất một ô trống.”",
+		"action":"Gieo hạt", "heading":"Luống hoa trắng",
+		"rule":"Mỗi số là một nhóm ô liền nhau. Các nhóm cách nhau ít nhất một ô.",
+		"hints":["So độ dài từng hàng với tổng số nụ và những ô trống bắt buộc giữa các nhóm.","Hàng 5 có 5 ô liền nhau trong 7 ô. Ba ô giữa chắc chắn có hoa.","Ở cột giữa, nhóm 3 nằm về phía dưới. Dùng các nhóm ở hàng 4–6 để xác định vị trí.","Ô cần xem lại"],
+		"end":"Bốn ngón nhỏ và một đệm chân. Lumi cúi xuống. “Mèo con đã đi qua đây sao?”"
 	}
 ]

@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Pointer = preload("res://tests/drag_pointer.gd")
 const Progress = preload("res://systems/save/progress.gd")
 const Village = preload("res://content/chapters/ch01/levels/l001.tscn")
 var file := "/tmp/garden-review-%s.json" % Time.get_ticks_usec()
@@ -29,8 +30,10 @@ func run() -> void:
 	await create_timer(1.6).timeout
 	await shot("puzzle")
 	await create_timer(1.45).timeout
-	for slot in [0,1,1,2,3,5]:
-		village.choose(slot)
+	for pair in [[0,1],[1,2],[3,3],[5,5]]:
+		var transform: Transform2D = village.page.get_global_transform()
+		await Pointer.gesture(self,transform*village.page.slots[pair[0]].get_center(),
+			transform*village.page.slots[pair[1]].get_center())
 		await create_timer(.33).timeout
 	assert(village.busy and not Progress.new(file).completed.has("ch01_l005"))
 	village.undo()
@@ -46,7 +49,7 @@ func run() -> void:
 	village = Village.instantiate()
 	village.save_path = file
 	root.add_child(village)
-	assert(village.level == 4 and village.solved and village.garden.glow.visible)
+	assert(village.level == 5 and not village.solved)
 	village.select_level(4)
 	assert(not village.solved and not village.garden.glow.visible)
 	village.queue_free()

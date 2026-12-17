@@ -38,6 +38,13 @@ func pulse_slot(index: int) -> void:
 	slot_tween = create_tween()
 	slot_tween.tween_property(self,"slot_flash",0.0,.4)
 
+const FlowerGrid = preload("res://systems/puzzle/flower_grid.gd")
+var flower_cursor := 0
+var mark_empty := false
+var direct_pressed := -1
+var direct_pointer := Vector2.ZERO
+var water_source := -1
+var water_feedback := false
 var story: Dictionary
 var slots: Array[Rect2] = []
 
@@ -51,25 +58,93 @@ func _ready() -> void:
 func setup(index: int, data: Dictionary) -> void:
 	story = data
 	last_slot = -1
+	flower_cursor = 0
+	mark_empty = false
+	clear_direct_selection()
 	puzzle.start(index)
 	slots.clear()
-	for i in (4 if index == Puzzle.Kind.SEALS else 6):
+	var count := 4 if index == Puzzle.Kind.SEALS else 6
+	if index == Puzzle.Kind.WATER: count = 4
+	if index == Puzzle.Kind.FLOWERS: count = FlowerGrid.COUNT+1
+	for i in count:
 		match index:
 			Puzzle.Kind.PORTRAIT: slots.append(Rect2(112+(i%3)*201,100+(i/3)*181,198,178))
 			Puzzle.Kind.LANTERNS: slots.append(Rect2(58+i*119,132,111,247))
 			Puzzle.Kind.SEALS: slots.append(Rect2(78+i*171,228,155,146))
-			Puzzle.Kind.SHADOWS: slots.append(Rect2(133+(i%3)*188,348 if i<3 else 413,180,50))
+			Puzzle.Kind.FLOWERS:
+				if i == FlowerGrid.COUNT: slots.append(Rect2(590,243,191,59))
+				else: slots.append(Rect2(198+(i%7)*49,164+(i/7)*49,46,46))
+			Puzzle.Kind.WATER: slots.append([Rect2(230,211,146,218),Rect2(440,147,146,282),Rect2(40,196,147,190),Rect2(628,242,150,145)][i])
+			Puzzle.Kind.SHADOWS: slots.append(Rect2(238+(i%3)*119,387 if i<3 else 294,109,65 if i<3 else 93))
 			Puzzle.Kind.POCKETS:
 				slots.append(Rect2(45+(i%3)*247,110 if i<3 else 315,240,192 if i<3 else 124))
 	queue_redraw()
 
+func clear_direct_selection() -> void:
+	direct_pressed = -1
+	water_source = -1
+	water_feedback = false
+
+func slot_at(point: Vector2) -> int:
+	for i in slots.size():
+		if slots[i].has_point(point): return i
+	return -1
+
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
-		for i in slots.size():
-			if slots[i].has_point(event.position):
-				picked.emit(i)
-				break
+	if event is InputEventMouseMotion and direct_pressed >= 0:
+		direct_pointer = event.position
+		queue_redraw()
+		return
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT): return
+	accept_event()
+	var slot := slot_at(event.position)
+	if puzzle.kind in [Puzzle.Kind.WATER,Puzzle.Kind.SHADOWS]:
+		if puzzle.solved():
+			clear_direct_selection()
+			return
+		if event.pressed:
+			direct_pressed = slot
+			direct_pointer = event.position
+			queue_redraw()
+		else:
+			if direct_pressed >= 0 and slot >= 0:
+				if puzzle.kind == Puzzle.Kind.WATER: use_water_objects(direct_pressed,slot)
+				elif direct_pressed < 3 and slot < 3 and direct_pressed != slot:
+					if puzzle.selected != direct_pressed: puzzle.selected = direct_pressed
+					picked.emit(slot)
+				elif direct_pressed == slot: picked.emit(slot)
+			direct_pressed = -1
+			queue_redraw()
+	elif event.pressed and slot >= 0:
+		picked.emit(slot)
+
+func use_water_objects(origin: int, target: int) -> void:
+	if puzzle.solved(): return
+	water_feedback = false
+	if origin != target:
+		water_source = origin
+	elif origin == water_source:
+		water_source = -1
+		queue_redraw()
+		return
+	elif water_source < 0:
+		if origin != 3: water_source = origin
+		queue_redraw()
+		return
+	var action := water_action(water_source,target)
+	if action >= 0:
+		water_source = -1
+		picked.emit(action)
+	elif target != 3:
+		water_source = target
+	queue_redraw()
+
+func water_action(source: int, target: int) -> int:
+	if source == 2 and target in [0,1]: return target
+	if source in [0,1]:
+		if target == 3: return source+2
+		if target in [0,1] and target != source: return source+4
+	return -1
 
 func panel(box: Rect2, color: Color, radius := 12) -> void:
 	var style := StyleBoxFlat.new()
@@ -105,6 +180,13 @@ func _draw() -> void:
 		Puzzle.Kind.SEALS: seals()
 		Puzzle.Kind.POCKETS: pockets()
 		Puzzle.Kind.SHADOWS: garden_shadows()
+		Puzzle.Kind.WATER: water_jugs()
+		Puzzle.Kind.FLOWERS: flower_board()
+	if direct_pressed >= 0 and direct_pressed < slots.size():
+		var origin := slots[direct_pressed].get_center()
+		if origin.distance_to(direct_pointer) > 26:
+			draw_line(origin,direct_pointer,RED,2,true)
+			draw_circle(direct_pointer,7,GOLD,true,-1,true)
 	if puzzle.solved():
 		panel(Rect2(213,463,398,36),Color("244f41"))
 		line_of_text("Ký ức đã trở về",488,20,PAPER)
@@ -241,17 +323,106 @@ func pockets() -> void:
 
 func garden_shadows() -> void:
 	const Garden = preload("res://game/garden_scene.gd")
-	panel(Rect2(232,109,360,226),Color("e8c895"))
+	panel(Rect2(227,101,370,187),Color("e8c895"))
 	for i in 3:
 		var plant: int = puzzle.cells[i]
-		var points := Garden.silhouette(plant,i,puzzle.cells[plant+3] == 1)
+		var turned: bool = puzzle.cells[plant+3] == 1
+		var points := Garden.silhouette(plant,i,turned)
 		for j in points.size():
-			points[j] = Vector2(412,250)+Vector2(points[j].x,-points[j].y)*92
+			points[j] = Vector2(412,222)+Vector2(points[j].x,-points[j].y)*85
 		draw_colored_polygon(points,Color("5b6050"))
 		var x := slots[i].get_center().x
-		panel(slots[i],RED if puzzle.selected == i else Color("31564a"))
-		line_of_text("%d   Chậu %d" % [i+1,i+1],380,20,PAPER,x)
-		panel(slots[i+3],Color("e6c899"))
-		line_of_text("%d   Xoay lá" % (i+4),446,20,INK,x)
+		var leaf := PackedVector2Array()
+		for point in Garden.silhouette(plant,1,turned):
+			leaf.append(Vector2(x+point.x*52,356-point.y*43))
+		draw_line(Vector2(x,344),Vector2(x,403),Color("5d7649"),4,true)
+		draw_colored_polygon(leaf,[Color("68834f"),Color("839c5c"),Color("4c7061")][plant])
+		draw_colored_polygon(PackedVector2Array([Vector2(x-40,390),Vector2(x+40,390),
+			Vector2(x+30,438),Vector2(x-30,438)]),RED if puzzle.selected == i else Color("a76f49"))
+		draw_line(Vector2(x-43,391),Vector2(x+43,391),Color("704d35"),6,true)
+		line_of_text(str(i+1),421,20,PAPER,x)
+		line_of_text("↻",369,27,INK,x+35)
 	if not puzzle.solved():
-		line_of_text("Chọn chậu thứ hai" if puzzle.selected >= 0 else "Ghép ba bóng thành một giọt nước",486,19,INK)
+		line_of_text("Chạm chậu đích để đổi chỗ" if puzzle.selected >= 0 else "Kéo chậu để đổi chỗ · Chạm lá để xoay",480,21,INK)
+
+func water_jugs() -> void:
+	for i in slots.size():
+		var box := slots[i]
+		var origin := direct_pressed if direct_pressed >= 0 else water_source
+		var action := water_action(origin,i)
+		var amount := Vector2i(puzzle.cells[0],puzzle.cells[1])
+		var enabled := action >= 0 and Puzzle.water_move(amount,action) != amount
+		if i == water_source or enabled:
+			panel(box,Color("e9cf9c") if i == water_source else Color("f6e4bb"))
+			if enabled: draw_rect(box.grow(-3),Color("9f824d"),false,2,true)
+	for i in 2:
+		var capacity := 3 if i == 0 else 5
+		var amount: int = puzzle.cells[i]
+		var x := slots[i].get_center().x
+		var height := capacity*37.0
+		var box := Rect2(x-53,371-height,106,height)
+		draw_arc(Vector2(box.end.x+8,box.position.y+46),27,-PI/2,PI/2,20,INK,7,true)
+		panel(box.grow(4),Color("946847"),8)
+		panel(box,Color("ddc08e"),5)
+		if amount > 0:
+			draw_rect(Rect2(x-51,371-amount*37,102,amount*37),Color("4e9894"))
+		for mark in range(1,capacity+1):
+			var y := 371.0-mark*37
+			draw_line(Vector2(x+32,y),Vector2(x+52,y),INK,2,true)
+			if i == 1 and mark == 4:
+				draw_line(Vector2(x-44,y),Vector2(x+31,y),RED,2,true)
+				line_of_text("4",y-6,17,RED,x)
+		line_of_text("%d / %d cốc" % [amount,capacity],409,24,INK,x)
+	var source := slots[2].get_center()
+	draw_polyline(PackedVector2Array([source+Vector2(-33,20),source+Vector2(-33,-26),
+		source+Vector2(21,-26),source+Vector2(21,-8)]),Color("6e674f"),13,true)
+	draw_line(source+Vector2(-15,-41),source+Vector2(8,-41),RED,8,true)
+	draw_line(source+Vector2(-4,-41),source+Vector2(-4,-27),RED,6,true)
+	for i in 3: draw_circle(source+Vector2(21,7+i*12),3,Color("4e9894"),true,-1,true)
+	line_of_text("Vòi nước",source.y+63,22,INK,source.x)
+	var drain := slots[3].get_center()
+	draw_circle(drain,33,Color("8b7966"),true,-1,true)
+	draw_circle(drain,28,Color("bca484"),true,-1,true)
+	for i in range(-2,3):
+		var x := i*8.0
+		var y := sqrt(23*23-x*x)
+		draw_line(drain+Vector2(x,-y),drain+Vector2(x,y),INK,3,true)
+	line_of_text("Thoát nước",drain.y+59,22,INK,drain.x)
+	if not puzzle.solved():
+		var instruction := "Kéo từ vòi vào bình để múc đầy"
+		if puzzle.cells[0]+puzzle.cells[1] > 0:
+			instruction = "Kéo sang bình kia để rót · Kéo tới chỗ thoát để đổ bỏ"
+		if water_source == 2: instruction = "Chọn chiếc bình muốn múc đầy"
+		if water_source in [0,1]:
+			instruction = "Chọn bình kia để rót hoặc chọn chỗ thoát nước"
+			if puzzle.cells[water_source] == 0: instruction = "Bình đang trống. Chọn vòi nước để múc."
+		if water_feedback: instruction = "Mực nước giữ nguyên. Thử chọn nguồn hoặc đích khác."
+		line_of_text(instruction,475,20,RED if water_feedback else INK)
+
+func flower_board() -> void:
+	for row in FlowerGrid.HEIGHT:
+		var counts := PackedStringArray()
+		for run in FlowerGrid.clues(true,row): counts.append(str(run))
+		line_of_text("  ".join(counts),194+row*49,22,INK,142)
+	for column in FlowerGrid.WIDTH:
+		var counts := FlowerGrid.clues(false,column)
+		for i in counts.size():
+			line_of_text(str(counts[i]),149-(counts.size()-1-i)*23,22,INK,221+column*49)
+	for i in FlowerGrid.COUNT:
+		var box := slots[i]
+		var center := box.get_center()
+		var state: int = puzzle.cells[i]
+		panel(box,Color("758c57") if state == FlowerGrid.SEEDED else Color("e7cfa4"),4)
+		if state == FlowerGrid.SEEDED:
+			for petal in 5:
+				draw_circle(center+Vector2.RIGHT.rotated(TAU*petal/5)*7,5,PAPER,true,-1,true)
+			draw_circle(center,4,GOLD,true,-1,true)
+		elif state == FlowerGrid.EMPTY:
+			draw_line(center-Vector2(7,7),center+Vector2(7,7),RED,2,true)
+			draw_line(center+Vector2(-7,7),center+Vector2(7,-7),RED,2,true)
+		if flower_cursor == i: draw_rect(box.grow(-2),Color("79452e"),false,2,true)
+	panel(slots[FlowerGrid.COUNT],Color("31564a"),10)
+	line_of_text("Chế độ gieo" if not mark_empty else "Đánh dấu ô trống",280,19,PAPER,686)
+	line_of_text("Chạm để đổi chế độ",327,17,INK,686)
+	line_of_text("Ô được chọn",378,17,INK,686)
+	line_of_text("Hàng %d · Cột %d" % [flower_cursor/7+1,flower_cursor%7+1],405,21,RED,686)

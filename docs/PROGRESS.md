@@ -1,6 +1,6 @@
 # Tiến độ 17/12/2026
 
-[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có năm màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 5/600, màn đã triển khai 5/600, màn chơi được 5/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/29 mục kiểm kê theo nhóm.
+[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có bảy màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 7/600, màn đã triển khai 7/600, màn chơi được 7/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/35 mục kiểm kê theo nhóm.
 
 | ID | Trạng thái | Luật và bằng chứng |
 |---|---|---|
@@ -9,8 +9,10 @@
 | ch01_l003 | PLAYABLE | [Cánh cổng gãy](screenshots/ch01_l003/puzzle.png) · Suy ra thứ tự bốn con dấu từ hai manh mối để [vào làng](screenshots/ch01_l003/arrival.png) |
 | ch01_l004 | PLAYABLE | [Người hàng xóm](screenshots/ch01_l004/porch.png) · Đối chiếu đồ trong túi áo với lời kể để [tìm tạp dề](screenshots/ch01_l004/puzzle.png) |
 | ch01_l005 | PLAYABLE | [Khu vườn lộn xộn](screenshots/ch01_l005/garden.png) · Đổi chỗ và xoay lá để ghép bóng thành giọt nước |
+| ch01_l006 | PLAYABLE | [Chiếc giếng cạn](screenshots/ch01_l006/well.png) · Đong 4 cốc bằng hai bình để nâng phao |
+| ch01_l007 | PLAYABLE | [Những bông hoa trắng](screenshots/ch01_l007/bed.png) · Dùng số nụ theo hàng và cột để gieo dấu chân mèo |
 
-Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của năm màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
+Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của bảy màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
 
 ## So sánh mỹ thuật
 
@@ -77,8 +79,27 @@ Godot 4.8, Apple M1 Pro, Metal Mobile. tests/prototype.gd PASS cả ba màn bằ
 - [Trả tạp dề và tìm thấy gói hạt](screenshots/ch01_l004/ending.png). Lưu sau khi hiệu ứng hoàn tất. Tiến độ cũ có ba màn hoàn thành tự mở màn 04.
 - Godot 4.8 Metal Mobile, M1 Pro, 1280×720. 64 draw calls ở hiên nhà và 95 khi mở câu đố, 115 tại khung báo ghép sai. Đã thử với chuột của kịch bản kiểm thử, chưa thử trên điện thoại.
 
-## ch01_l005 · Bản chờ duyệt
+## ch01_l005 · Bản được duyệt
 
 - [Khu vườn](screenshots/ch01_l005/garden.png), [góc xoay](screenshots/ch01_l005/view1.png), [góc thấp](screenshots/ch01_l005/view2.png), [bảng xếp chậu](screenshots/ch01_l005/puzzle.png) và [giọt nước](screenshots/ch01_l005/drop.png).
 - Đổi chậu 1 với 2, rồi 2 với 3. Xoay lá ở chậu 1 và 3. Bốn cấp gợi ý hỗ trợ xem lại, hoàn tác và làm lại.
 - Đã kiểm tra cả thao tác, hoàn tác trong cảnh hiện giọt nước và lưu tiến độ. Quay trực tiếp bằng Godot 4.8 Mobile Metal trên M1 Pro, 1280×720. Chưa thử trên điện thoại.
+
+## ch01_l006 · Bản được duyệt
+
+- [Giếng cạn](screenshots/ch01_l006/well.png), [góc xoay](screenshots/ch01_l006/view1.png), [góc thấp](screenshots/ch01_l006/view2.png), [bảng đong nước](screenshots/ch01_l006/measure.png) và [gói hạt mắc dưới gàu](screenshots/ch01_l006/reward.png).
+- Lời giải từ đầu là múc đầy bình 5, rót vào bình 3, đổ bình 3, rót 2 cốc còn lại vào bình 3, múc đầy bình 5 rồi rót thêm 1 cốc vào bình 3. Bình lớn còn đúng 4 cốc.
+- Đã thử cả 24 trạng thái tính gợi ý, nước đi không đổi mực nước, hoàn tác giữa cảnh nâng phao, tải lại tiến độ và chơi lại. Bản quay Godot 4.8 Mobile Metal trên M1 Pro ở 1280×720. Chưa thử trên điện thoại.
+
+## ch01_l007 · Bản chờ duyệt
+
+- [Luống hoa](screenshots/ch01_l007/bed.png), [góc xoay](screenshots/ch01_l007/view1.png), [góc thấp](screenshots/ch01_l007/view2.png), [bảng số nụ](screenshots/ch01_l007/clues.png) và [dấu chân mèo](screenshots/ch01_l007/paw.png).
+- Kiểm tra bằng cách loại các mẫu hàng và cột không tương thích cho tới khi mỗi hàng còn đúng một mẫu. Đã thử gieo bằng chuột, đánh dấu ô bằng bàn phím, hoàn tác giữa cảnh nở hoa và chơi lại.
+- Godot 4.8 Mobile Metal trên M1 Pro, 1280×720. 54 draw calls ở luống hoa, 104 khi mở bảng. Chưa thử cảm ứng thật.
+
+## Bản sửa thao tác màn 05 và 06 · Chờ duyệt
+
+- Màn 05 kéo chậu đến chậu khác hoặc chạm lần lượt hai chậu. Chạm trực tiếp lá để xoay. [Bảng xếp chậu](screenshots/ch01_l005/puzzle.png).
+- Màn 06 kéo từ vòi vào bình để múc, từ bình sang bình để rót, từ bình đến chỗ thoát nước để đổ. Có thể chạm lần lượt nguồn và đích. Vạch 4 trên bình lớn chỉ mục tiêu. [Vòi được chọn](screenshots/ch01_l006/choose_jug.png).
+
+- Bản sửa bố cục màn 06 đặt giếng ở khoảng sân bên lối đi, tách khỏi mái và tường nhà. Đã xem lại [góc chính](screenshots/ch01_l006/well.png), [góc xoay](screenshots/ch01_l006/view1.png), [góc thấp](screenshots/ch01_l006/view2.png) và [cảnh nâng gàu](screenshots/ch01_l006/reward.png) từ Godot trên Metal. Kiểm thử đong nước, nâng gàu và chơi lại vẫn PASS.

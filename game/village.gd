@@ -19,6 +19,9 @@ var hint := 0
 var showing_solution := false
 var solved := false
 var busy := false
+const FlowerGrid = preload("res://systems/puzzle/flower_grid.gd")
+var flowers := preload("res://game/flower_scene.gd").new()
+var well := preload("res://game/well_scene.gd").new()
 var garden := preload("res://game/garden_scene.gd").new()
 var neighbor_scene := preload("res://game/neighbor_scene.gd").new()
 var gate_scene := preload("res://game/gate_scene.gd").new()
@@ -103,6 +106,8 @@ func _ready() -> void:
 	add_child(gate_scene)
 	add_child(neighbor_scene)
 	add_child(garden)
+	add_child(well)
+	add_child(flowers)
 	for side in [-1,1]:
 		var gate := Art.new()
 		gate.gate_half(-side)
@@ -113,9 +118,11 @@ func _ready() -> void:
 	load_level(mini(next,LEVELS.size()-1))
 	if next == LEVELS.size():
 		solved = true
-		page.puzzle.cells = page.puzzle.GARDEN_SOLUTION.duplicate()
-		garden.sync(page.puzzle.cells)
-		garden.finish_drop()
+		for i in FlowerGrid.COUNT:
+			page.puzzle.cells[i] = FlowerGrid.target(i)
+		flowers.sync(page.puzzle.cells)
+		flowers.start_bloom()
+		flowers.bloom_scale = 1
 		say(LEVELS[level].end)
 		refresh()
 
@@ -243,6 +250,18 @@ func load_level(index: int) -> void:
 
 func set_view(index: int) -> void:
 	view = index
+	if level == 6:
+		var bed_views := [Vector3(.25,4.99,6.3),Vector3(-2.47,4.55,5.64),Vector3(.42,2.65,6.15)]
+		camera.position = bed_views[view]
+		camera.fov = 41
+		camera.look_at(Vector3(.03,.43,1.67))
+		return
+	if level == 5:
+		var well_views := [Vector3(-1.72,3.39,2.18),Vector3(.42,3.24,1.62),Vector3(-1.98,1.74,2.18)]
+		camera.position = well_views[view]
+		camera.fov = 43
+		camera.look_at(well.CENTER+Vector3(0,.82,.31))
+		return
 	if level == 4:
 		var garden_views := [Vector3(-1.17,3.72,1.58),Vector3(-3.52,3.05,1.24),Vector3(-1.78,1.68,1.5)]
 		camera.position = garden_views[view]
@@ -291,6 +310,8 @@ func show_hint() -> void:
 			2: line = page.puzzle.seal_moves()
 			3: line = remaining_pocket_pairs()
 			4: line = garden_hint()
+			5: line = water_hint()
+			6: line = flower_hint()
 	say(line)
 	hint = mini(LEVELS[level].hints.size()-1,hint+1)
 
@@ -302,6 +323,17 @@ func remaining_pocket_pairs() -> String:
 		if page.puzzle.cells[i] != owner:
 			pairs.append("%s → %s" % [data.garments[i],data.owners[owner]])
 	return " · ".join(pairs)
+
+func flower_hint() -> String:
+	var index := FlowerGrid.hint_cell(page.puzzle.cells)
+	if index < 0: return "Các ô đã khớp số nụ."
+	var action := "Gieo" if FlowerGrid.target(index) == FlowerGrid.SEEDED else "Bỏ hạt ở"
+	return "%s ô hàng %d, cột %d." % [action,index/FlowerGrid.WIDTH+1,index%FlowerGrid.WIDTH+1]
+
+func water_hint() -> String:
+	var step: int = page.puzzle.water_hint()
+	if step < 0: return "Bình lớn đã đủ 4 cốc."
+	return page.puzzle.WATER_ACTIONS[step]
 
 func garden_hint() -> String:
 	var cells: Array = page.puzzle.cells
@@ -335,6 +367,7 @@ func undo() -> void:
 
 func restore() -> void:
 	if motion: motion.kill()
+	page.clear_direct_selection()
 	page.turn = 0
 	portrait.reset(level < 2)
 	portrait.scraps.visible = level == 0
@@ -342,11 +375,13 @@ func restore() -> void:
 	gate_scene.reset(level >= 2,page.puzzle.cells.size())
 	neighbor_scene.reset(level == 3)
 	garden.reset(level == 4,page.puzzle.cells)
+	well.reset(level == 5,page.puzzle.cells)
+	flowers.reset(level == 6,page.puzzle.cells)
 	set_view(view)
 	busy = false
 	solved = false
 	lumi.rotation.z = 0
-	lumi.position = [START,BANK,Vector3(-.34,.065,-.77),Vector3(1.31,.06,-1.91),Vector3(-.90,.06,-2.28)][level]
+	lumi.position = [START,BANK,Vector3(-.34,.065,-.77),Vector3(1.31,.06,-1.91),Vector3(-.90,.06,-2.28),Vector3(1.73,.06,-3.11),Vector3(1.59,.06,1.81)][level]
 	star.visible = level == 0
 	star.position = Vector3(.26,.8,.94)
 	bridge.visible = level > 0
@@ -354,7 +389,7 @@ func restore() -> void:
 	bridge.position = TARGET+Vector3.UP*(.21 if level == 1 else 0.0)
 	if level == 1: bridge.hide()
 	for i in 2:
-		gates[i].visible = level >= 2
+		gates[i].visible = level >= 2 and level < 5
 		gates[i].position = GATE+Vector3(-.89 if i == 0 else .89,0,0)
 		gates[i].rotation = Vector3(0,0,(1 if i == 0 else -1)*.91)
 	if level == 3:
@@ -364,6 +399,13 @@ func restore() -> void:
 		open_gate()
 		lumi.position = Vector3(-.62,.06,-2.62)
 		gate_scene.neighbor.position = Vector3(-3.69,.06,-2.96)
+	elif level == 5:
+		open_gate()
+		lumi.position = Vector3(-.49,.06,-1.72)
+		gate_scene.neighbor.position = Vector3(-3.27,.06,-1.68)
+	elif level == 6:
+		gate_scene.reveal_neighbor()
+		gate_scene.neighbor.position = Vector3(-1.62,.06,1.20)
 	hint_visible = false
 	say(LEVELS[level].intro)
 	refresh()
@@ -399,9 +441,20 @@ func act() -> void:
 
 func choose(index: int) -> void:
 	if busy or solved or not page.visible: return
-	if index < 0 or index >= page.slots.size(): return
+	var choice_count := page.puzzle.WATER_ACTIONS.size() if level == 5 else page.slots.size()
+	if index < 0 or index >= choice_count: return
+	if level == 6 and index == FlowerGrid.COUNT:
+		page.mark_empty = not page.mark_empty
+		tap.play()
+		page.queue_redraw()
+		return
 	var previous := page.puzzle.selected
-	page.puzzle.choose(index)
+	var history_size := page.puzzle.history.size()
+	if level == 6:
+		page.flower_cursor = index
+		page.puzzle.sow(index,page.mark_empty)
+	else:
+		page.puzzle.choose(index)
 	if level == 0:
 		if showing_solution and hint_visible and previous >= 0 and not page.puzzle.solved():
 			say(LEVELS[0].hints[3] % ", ".join(page.puzzle.portrait_moves()))
@@ -435,7 +488,7 @@ func choose(index: int) -> void:
 				neighbor_scene.play(preload("res://game/audio/slide.wav"),.92)
 			if showing_solution and hint_visible and not page.puzzle.solved():
 				say(remaining_pocket_pairs())
-	else:
+	elif level == 4:
 		garden.sync(page.puzzle.cells)
 		if index >= 3:
 			garden.play(preload("res://game/audio/turn.wav"),1.25)
@@ -445,6 +498,21 @@ func choose(index: int) -> void:
 			garden.play(preload("res://game/audio/lift.wav"))
 		if showing_solution and hint_visible and not page.puzzle.solved():
 			say(garden_hint())
+	elif level == 5:
+		page.pulse_slot(index)
+		if page.puzzle.history.size() > history_size:
+			well.sync(page.puzzle.cells)
+			page.water_feedback = false
+			well.play(preload("res://game/audio/well_pour.wav"),.87+index*.055)
+		else:
+			page.water_feedback = true
+		if showing_solution and hint_visible and not page.puzzle.solved():
+			say(water_hint())
+	else:
+		flowers.sync(page.puzzle.cells)
+		flowers.play(preload("res://game/audio/flower_seed.wav"),.82 if page.mark_empty else 1.0)
+		if showing_solution and hint_visible and not page.puzzle.solved():
+			say(flower_hint())
 	if not page.puzzle.solved():
 		refresh()
 		return
@@ -506,12 +574,26 @@ func choose(index: int) -> void:
 		motion.tween_property(neighbor_scene.seed_packet,"position:y",neighbor_scene.SEED_FOUND.y,.54)
 		motion.parallel().tween_property(gate_scene.neighbor,"rotation:z",.12,.35)
 		motion.tween_property(gate_scene.neighbor,"rotation:z",0.0,.34)
-	else:
+	elif level == 4:
 		motion.tween_property(camera,"fov",camera.fov-4,.65)
 		motion.tween_callback(garden.finish_drop)
 		motion.tween_callback(garden.play.bind(preload("res://game/audio/found_apron.wav"),1.16))
 		motion.tween_property(lumi,"rotation:z",-.11,.25)
 		motion.tween_property(lumi,"rotation:z",0.0,.25)
+	elif level == 5:
+		motion.tween_callback(well.play.bind(preload("res://game/audio/well_float.wav")))
+		motion.tween_property(well.water,"position:y",well.CENTER.y+well.HIGH,1.05)
+		motion.parallel().tween_property(well.float_ring,"position:y",well.CENTER.y+well.HIGH+.07,.95).set_delay(.1)
+		motion.parallel().tween_method(well.set_bucket,well.LOW,well.HIGH+.12,.85).set_delay(.24)
+		motion.parallel().tween_property(camera,"fov",camera.fov-4,1.05)
+		motion.tween_callback(well.seeds.show)
+		motion.tween_property(well.seeds,"position:y",well.CENTER.y+well.HIGH+.52,.38)
+		motion.tween_callback(well.play.bind(preload("res://game/audio/found_apron.wav"),.91))
+	else:
+		motion.tween_callback(flowers.start_bloom)
+		motion.tween_callback(flowers.play.bind(preload("res://game/audio/flower_bloom.wav")))
+		motion.tween_property(flowers,"bloom_scale",1.0,1.4)
+		motion.parallel().tween_property(camera,"fov",camera.fov-4,1.15)
 	motion.tween_callback(finish_step)
 
 func reveal_crossing() -> void:
@@ -541,6 +623,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.is_pressed() and not event.echo and event.keycode == KEY_M):
 			close_book()
 		return
+	if level == 6 and page.visible and not busy and event is InputEventKey and event.pressed:
+		var index: int = page.flower_cursor
+		var row := index / FlowerGrid.WIDTH
+		var column := index % FlowerGrid.WIDTH
+		match event.keycode:
+			KEY_UP: row = maxi(0,row-1)
+			KEY_DOWN: row = mini(FlowerGrid.HEIGHT-1,row+1)
+			KEY_LEFT: column = maxi(0,column-1)
+			KEY_RIGHT: column = mini(FlowerGrid.WIDTH-1,column+1)
+			KEY_X:
+				if not event.echo: choose(FlowerGrid.COUNT)
+				return
+			KEY_ENTER, KEY_SPACE:
+				if not event.echo: choose(index)
+				return
+		if event.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
+			page.flower_cursor = row*FlowerGrid.WIDTH+column
+			page.queue_redraw()
+			return
 	if event.is_action_pressed("ui_accept"):
 		act()
 	elif event.is_action_pressed("ui_cancel"):
@@ -575,7 +676,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.position.distance_to(camera.unproject_position(piece.global_position)) < 32:
 					act()
 					return
-		var targets := [[star],[bridge],gates,[neighbor_scene.garment_rack],[garden.wall]][level] as Array
+		var targets := [[star],[bridge],gates,[neighbor_scene.garment_rack],[garden.wall],[well.masonry],[flowers.bed]][level] as Array
 		var best := 84.0
 		var selected := -1
 		for i in targets.size():

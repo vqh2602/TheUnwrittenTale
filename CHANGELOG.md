@@ -15,3 +15,7 @@
 - Cảnh làng có gió nhẹ làm rung tán cây, cỏ và hoa. Gió mạnh theo đợt cuốn lá giấy qua đường, kèm tiếng gió và lá xào xạc.
 - Thêm Chương I màn 04 Người hàng xóm, cảnh bàn trà, câu đố đối chiếu ba túi áo, hiệu ứng và âm thanh trả tạp dề. Mở màn từ cổng làng và từ tiến độ đã lưu.
 - Thêm màn 05 Khu vườn lộn xộn, ba chậu cây, bóng lá trên tường, cảnh hiện giọt nước và lưu tiến độ.
+- Duyệt màn 05. Màn 06 có giếng giấy, hai bình đong nước, bốn cấp gợi ý, âm thanh nước và cảnh nâng phao tìm gói hạt.
+- Duyệt màn 06. Thêm màn 07 với luống hoa 7×6, số nụ theo hàng và cột, đánh dấu ô trống, hiệu ứng nở hoa và dấu chân mèo.
+- Màn 05 và 06 chuyển từ hàng nút sang kéo/chạm trực tiếp lên chậu, lá, bình, vòi và chỗ thoát nước.
+- Dời giếng màn 06 sang khoảng sân bên lối đi và chỉnh ba góc máy để mái nhà không che giếng.
