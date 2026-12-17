@@ -1,0 +1,6 @@
+path,source,author,license,attribution,commercial_use,status
+game/art/woodland.gd,procedural,project,project,pending,pending,PROTOTYPE
+systems/rendering/paper.gdshader,procedural,project,project,pending,pending,PROTOTYPE
+icon.svg,initial project,unverified,unknown,pending,pending,DEFAULT
+docs/references/01-gameplay-diorama.png,PaperGame-Agent-v1.1.zip,unknown,unknown,unknown,excluded,REFERENCE
+docs/references/02-layered-forest.png,PaperGame-Agent-v1.1.zip,unknown,unknown,unknown,excluded,REFERENCE
