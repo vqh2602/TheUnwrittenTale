@@ -1,6 +1,6 @@
 # Hạn chế bản thử
 
-- Bốn màn đầu dùng chung cảnh làng. Lumi đi theo đường có sẵn, chưa có di chuyển tự do, khớp chân, nhạc nền liên tục hoặc bản dịch tiếng Anh.
+- Lumi có thể đi trên cảnh làng bằng chuột hoặc WASD. Chuyển động đi hiện dùng nhịp nhún của rối giấy. Chưa có rig chân hoặc kiểm thử chạm trên điện thoại.
 - Phần mái đỏ còn bị tán lá che ở góc rộng. Góc điện ảnh thấp có thể làm mảnh đường khó bấm. Có thể đổi góc hoặc dùng nút tương ứng.
 - Lưu các màn đã hoàn thành, chưa lưu thao tác dở dang. Đóng nhật ký giữ nước đi trong phiên. Chuyển sang màn khác hoặc thoát game sẽ mất nước đi dở dang.
 - Chưa thử thiết bị cảm ứng, safe area, hiệu năng di động, export hoặc playtest độc lập. Máy chạy headless trong sandbox báo lỗi đọc chứng chỉ hệ thống macOS.
@@ -16,3 +16,8 @@
 - Màn 05 dùng bóng hình học trên tường. Chưa thử cảm ứng và hiệu năng trên điện thoại.
 - Màn 06 có lời thoại dạng chữ. Chưa kiểm tra thao tác cảm ứng, mức âm và hiệu năng trên điện thoại.
 - Màn 07 dùng chữ và hình để thể hiện số nụ. Chưa thử kích thước ô chạm và mức âm trên điện thoại.
+- Màn 08 chưa thử thao tác cảm ứng và âm lượng trên điện thoại.
+- Sau khi thêm màn 08, bộ kiểm thử hồi quy qua nhưng còn cảnh báo ObjectDB lúc thoát headless. Bài kiểm riêng màn 08 trên Metal thoát sạch.
+- Màn 09 chưa thử chạm và mức âm trên điện thoại.
+- Màn 10 chưa thử cảm ứng và âm lượng trên điện thoại.
+- Chuyển khu theo cổng, NPC đổi vị trí theo cờ và lưu checkpoint vùng mới nằm trong thiết kế V2. Bản Godot hiện tại vẫn dùng scene làng chung.

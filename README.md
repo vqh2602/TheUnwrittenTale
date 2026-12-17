@@ -17,7 +17,9 @@
 
 ## Trạng thái hiện tại (Prototype Chương I)
 
-Bản thử hiện có **7/600 màn chơi được** thuộc Chương I (`Ngôi làng ngủ quên`) trên cùng một cảnh làng giấy thủ công:
+Thiết kế mới mở hành trình qua nhiều khu và cư dân trong mỗi chương. Xem [Hành trình thế giới V2](docs/narrative/WORLD_JOURNEY_V2.md), [lộ trình 12 chương](docs/narrative/CHAPTER_JOURNEYS.md) và [50 màn Chương 01](docs/CHAPTER_01.md). Bản chơi hiện tại vẫn dùng một cảnh làng cho mười màn đầu.
+
+Bản thử hiện có **10/600 màn chơi được** thuộc Chương I (`Ngôi làng ngủ quên`) trên cùng một cảnh làng giấy thủ công:
 
 1. `ch01_l001` — **Cô bé giấy:** Đổi chỗ 6 mảnh để khôi phục chân dung.
 2. `ch01_l002` — **Lối đi đầu tiên:** Thắp sáng 6 đèn liên kết bằng cách đảo trạng thái đèn kề nhau.
@@ -26,6 +28,9 @@ Bản thử hiện có **7/600 màn chơi được** thuộc Chương I (`Ngôi 
 5. `ch01_l005` — **Khu vườn lộn xộn.** Xếp và xoay chậu để ghép bóng lá.
 6. `ch01_l006` — **Chiếc giếng cạn.** Dùng hai bình để đong 4 cốc và nâng phao.
 7. `ch01_l007` — **Những bông hoa trắng.** Đọc nhóm nụ ở hàng và cột để gieo dấu chân mèo.
+8. `ch01_l008` — **Mái nhà bị thủng.** Lật và ghép miếng vá theo mép rách và vân giấy.
+9. `ch01_l009` — **Chú mèo đi lạc.** Theo dấu móng và sợi len qua ba chỗ rẽ.
+10. `ch01_l010` — **Ngôi nhà thức tỉnh.** Dùng vòng cổ và bóng lá để sắp thứ tự sáng của bốn đèn.
 
 Tiến độ lưu tự động tại `user://village_v1.json` (có bản sao dự phòng). Chơi lại không làm khóa màn đã mở.
 
@@ -36,7 +41,8 @@ Tiến độ lưu tự động tại `user://village_v1.json` (có bản sao d�
 1. Mở [project.godot](project.godot) bằng **Godot 4.8 stable** và nhấn **F5**.
 2. Lần đầu mở game: đọc lời dẫn và chọn **Bắt đầu** (hoặc nhấn `Enter`). Các lần sau game tự mở đoạn đường tiếp theo chưa hoàn thành.
 3. Điều khiển:
-   - **Chuột / Chạm:** Bấm vào ngôi sao, mảnh giấy, cánh cổng, mảnh tranh, đèn, con dấu, người hàng xóm hoặc giá áo để tương tác.
+   - **Đi lại:** Chạm hoặc nhấp nền đất để Lumi tự tìm đường. Giữ WASD để đi theo hướng nhìn. Camera theo Lumi khi rời khung ban đầu.
+   - **Tương tác:** Bấm vào ngôi sao, mảnh giấy, cánh cổng, mảnh tranh, đèn, con dấu, người hàng xóm hoặc giá áo để tương tác.
    - **Bàn phím:** `Enter` (hành động chính), `1–6` (chọn ô/đèn/dấu trong câu đố), `Esc` (hoàn tác), `R` (làm lại), `H` (xem lần lượt 4 cấp gợi ý), `M` (mở/đóng Nhật ký), `→` (đổi góc nhìn).
    - **Màn 05–06:** Kéo vật đến đích hoặc chạm lần lượt nguồn và đích. Chạm lá để xoay.
    - **Màn 07:** Dùng các phím mũi tên để chọn ô, Space để gieo hoặc đánh dấu và X để đổi chế độ.

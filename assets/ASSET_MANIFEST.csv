@@ -34,3 +34,7 @@ game/audio/well_float.wav,tools/well_audio.py,project,project,pending,pending,PR
 game/flower_scene.gd,procedural raised bed and paper flowers,project,project,pending,pending,PROTOTYPE
 game/audio/flower_seed.wav,tools/flowers_audio.py,project,project,pending,pending,PROTOTYPE
 game/audio/flower_bloom.wav,tools/flowers_audio.py,project,project,pending,pending,PROTOTYPE
+game/roof_scene.gd,procedural house and roof patches,project,project,pending,pending,PROTOTYPE
+game/cat_scene.gd,procedural tracks paper cat and basket,project,project,pending,pending,PROTOTYPE
+game/audio/cat_call.wav,tools/cat_audio.py,project,project,pending,pending,PROTOTYPE
+game/awake_scene.gd,procedural cottage lamps and pots,project,project,pending,pending,PROTOTYPE

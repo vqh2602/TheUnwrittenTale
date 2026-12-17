@@ -1,6 +1,9 @@
 extends RefCounted
 
-enum Kind { PORTRAIT, LANTERNS, SEALS, POCKETS, SHADOWS, WATER, FLOWERS }
+enum Kind { PORTRAIT, LANTERNS, SEALS, POCKETS, SHADOWS, WATER, FLOWERS, ROOF, CAT, HOUSE }
+const House = preload("res://systems/puzzle/house_logic.gd")
+const Trail = preload("res://systems/puzzle/cat_trail.gd")
+const Roof = preload("res://systems/puzzle/roof_patches.gd")
 const FlowerGrid = preload("res://systems/puzzle/flower_grid.gd")
 const INITIAL := [[4,0,5,1,3,2], [0,0,1,1,1,0], [], [-1,-1,-1], [2,0,1,1,0,1], [0,0]]
 const SEALS := ["Sao","Chuông","Lá","Trăng"]
@@ -15,7 +18,12 @@ var history: Array[Array] = []
 
 func start(index: int) -> void:
 	kind = index
-	cells = FlowerGrid.initial() if kind == Kind.FLOWERS else INITIAL[kind].duplicate()
+	match kind:
+		Kind.FLOWERS: cells = FlowerGrid.initial()
+		Kind.ROOF: cells = Roof.START.duplicate()
+		Kind.CAT: cells = []
+		Kind.HOUSE: cells = [-1]
+		_: cells = INITIAL[kind].duplicate()
 	selected = -1
 	history.clear()
 
@@ -28,9 +36,23 @@ func solved() -> bool:
 		Kind.SHADOWS: return cells == GARDEN_SOLUTION
 		Kind.WATER: return cells[1] == 4
 		Kind.FLOWERS: return FlowerGrid.matches(cells)
+		Kind.ROOF: return cells == Roof.DONE
+		Kind.CAT: return cells == Trail.ROUTE
+		Kind.HOUSE: return cells == House.SOLUTION
 	return false
 
 func choose(i: int) -> void:
+	if kind == Kind.HOUSE:
+		choose_house(i)
+		return
+	if kind == Kind.CAT:
+		if cells.size() < Trail.COUNT and i >= 0 and i < Trail.COUNT:
+			history.append(cells.duplicate())
+			cells.append(i)
+		return
+	if kind == Kind.ROOF:
+		patch_roof(i)
+		return
 	if i < 0 or i >= (4 if kind == Kind.SEALS else 6) or solved(): return
 	if kind == Kind.WATER:
 		var next := water_move(Vector2i(cells[0],cells[1]),i)
@@ -87,6 +109,31 @@ func choose(i: int) -> void:
 		Kind.SEALS:
 			if i in cells: cells.erase(i)
 			else: cells.append(i)
+
+func choose_house(index: int) -> void:
+	if index < 0 or index >= 7: return
+	if index < 3:
+		if cells[0] == index: return
+		history.append(cells.duplicate())
+		cells[0] = index
+	elif cells[0] >= 0 and cells.size() < 5 and index-3 not in cells.slice(1):
+		history.append(cells.duplicate())
+		cells.append(index-3)
+
+func patch_roof(index: int) -> void:
+	if index < 0 or index > 8 or solved(): return
+	if index < 3:
+		if not cells[index]: selected = index if selected != index else -1
+	elif index < 6:
+		if selected != index-3 or cells[selected] or cells[selected+3]: return
+		history.append(cells.duplicate())
+		cells[selected] = 1
+		selected = -1
+	else:
+		var patch := index-6
+		if cells[patch]: return
+		history.append(cells.duplicate())
+		cells[patch+3] ^= 1
 
 func sow(index: int, mark_empty: bool) -> void:
 	if kind != Kind.FLOWERS or index < 0 or index >= FlowerGrid.COUNT or solved(): return

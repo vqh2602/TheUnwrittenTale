@@ -71,3 +71,16 @@ Dùng biến thể P081 với các nhóm nụ liền nhau ở đầu hàng và c
 ## Thao tác trực tiếp ở vườn và giếng
 
 Dùng phần lá làm vùng xoay, thân chậu làm vùng đổi chỗ. Ở giếng, đồ vật chọn trước là nguồn. Điểm đến khả dụng được viền nhẹ. Có thể kéo một lượt hoặc chạm nguồn rồi đích. Giữ các hành động nội bộ để tiếp tục dùng hoàn tác, phát lại và gợi ý hiện tại.
+
+- Màn 08 dùng P003. Ba lỗ trên mái và các miếng ngói dùng chung đường viền. Chạm ↻ để lật hoặc kéo miếng vào lỗ. Vân trên nền sáng làm dấu đối chiếu. Sợi len đỏ dẫn sang màn 09.
+- Màn 07 đặt bản ghi số nụ ở cạnh trái luống. Bảng trong cảnh và giao diện gieo dùng chung dữ liệu.
+- Màn 09 dùng P081. Người chơi chạm trực tiếp dấu trên nền. Đọc hướng móng và đối chiếu kiểu sợi len giữa cả ba ngã rẽ. Chỉ xác nhận cả tuyến, không trả lời đúng sai từng lối. Vòng cổ mèo gieo manh mối cho màn 10.
+- Màn 10 kết hợp P023 và P082. Vòng cổ xác định cả hình và vết khía trên chậu. Hai bóng là hai cặp liên tiếp theo chiều gốc tới ngọn. Dấu vòng cổ nằm ở cuối tuyến đèn. Chỉ báo sai khi xác nhận toàn bộ. Đèn lặp không thêm lượt và chỉ sáng thật khi phương án đúng.
+
+## Đi lại trong cảnh làng
+
+Dùng lưới tìm đường phủ lên cảnh 3D hiện tại. Đánh dấu chân cây và mặt bằng nhà lúc tạo cảnh, cộng các vật cản theo màn. Giữ giới hạn lòng suối và cổng theo trạng thái giải đố. Chạm trống để đi, còn chạm đạo cụ vẫn gọi tương tác. Tạm dừng bộ điều khiển khi mở bảng, nhật ký hoặc cảnh dựng. Camera theo độ dịch của Lumi từ bố cục ban đầu và giữ hướng góc hiện tại.
+
+## Hành trình thế giới V2
+
+Chọn bản đồ gồm các khu theo cụm màn, nối bằng lối ra có điều kiện và được nhìn thấy trong cảnh. Chương 01 chuyển từ bàn trà sang mạng cư dân làm vườn, làm bánh, đưa thư và giữ chuông. Bảo toàn EM01, các mốc V3.1, ID màn và save hiện tại. Màn 11 là lát cắt đầu của chuyển khu mới. Hồ sơ 50 màn đầu là bản thiết kế, các chương còn lại có hành trình và phân hồi để viết tiếp.

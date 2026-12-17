@@ -47,17 +47,17 @@ func _ready() -> void:
 	story.add_theme_constant_override("line_spacing",1)
 	for i in LEVELS.size():
 		var entry := Button.new()
-		text_button(entry,Vector2(50,137+i*37),Vector2(378,36))
+		text_button(entry,Vector2(50,130+i*29),Vector2(378,29))
 		entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		entry.pressed.connect(turn.bind(i))
 		entries.append(entry)
-	text_button(previous,Vector2(25,389),Vector2(207,64))
+	text_button(previous,Vector2(25,435),Vector2(207,42))
 	previous.text = "‹  Chương trước"
 	previous.pressed.connect(flip.bind(-1))
 	text_button(forward,Vector2(735,389),Vector2(198,64))
 	forward.text = "Chương sau  ›"
 	forward.pressed.connect(flip.bind(1))
-	text_button(back,Vector2(235,389),Vector2(201,64))
+	text_button(back,Vector2(235,435),Vector2(201,42))
 	back.text = "Đóng sách"
 	back.pressed.connect(closed.emit)
 	add_child(action)
@@ -187,8 +187,8 @@ func _draw() -> void:
 	for i in 23:
 		draw_line(Vector2(478,0),Vector2(478,492),Color("78482008"),2.0*(23-i))
 	if chapter_index == 0:
-		draw_rect(Rect2(49,137+selected*37,378,36),Color("e8d5a6"))
-		draw_rect(Rect2(49,137+selected*37,5,36),BRICK)
+		draw_rect(Rect2(49,130+selected*29,378,29),Color("e8d5a6"))
+		draw_rect(Rect2(49,130+selected*29,5,29),BRICK)
 	else:
 		draw_string(font,Vector2(0,294),CHAPTERS[chapter_index][0],HORIZONTAL_ALIGNMENT_CENTER,478,96,Color("c5a06a"))
 		for x in [110,368]:

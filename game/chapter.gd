@@ -25,7 +25,7 @@ const LEVELS := [
 	{
 		"id":"ch01_l001", "title":"Cô bé giấy",
 		"recap":"Cô bé áp mảnh áo đỏ vào chỗ rách cuối cùng. Từ trong tranh, một cô bé giống hệt cô nhìn ra.\n\n“Lumi.” Cô đọc khẽ cái tên sau bức tranh. Dưới dòng chữ ấy là sáu chiếc đèn lồng.",
-		"intro":"“Mảnh áo đỏ này… giống áo mình quá!”  Chạm vào chim hoặc ngôi sao.",
+		"intro":"“Mảnh áo đỏ này… giống áo mình quá!”  Chạm nền đất để đi, hoặc chạm chim và ngôi sao.",
 		"action":"Ghép tranh", "heading":"Bức chân dung bị xé",
 		"rule":"Chọn hai mảnh để đổi chỗ. Nối những đường viền bị đứt.",
 		"bird":"Chú chim nghiêng đầu nhìn mảnh trăng. “Trăng ở phía trên, bên trái nhỉ?”",
@@ -90,11 +90,38 @@ const LEVELS := [
 	{
 		"id":"ch01_l007", "title":"Những bông hoa trắng",
 		"recap":"Lumi gieo gói hạt tìm được dưới giếng. Những bông hoa trắng nở thành một dấu chân mèo.",
-		"intro":"Bác làm vườn mở gói hạt. “Tờ giấy ghi số nụ ở đầu mỗi hàng và cột. Cháu xem hạt nên nằm ở đâu nhé.”",
+		"intro":"Bác làm vườn mở gói hạt. “Chạm tờ giấy bên trái luống để xem số nụ ở đầu mỗi hàng và cột.”",
 		"neighbor":"“Mỗi số là một nhóm hoa liền nhau. Hai nhóm luôn cách nhau ít nhất một ô trống.”",
 		"action":"Gieo hạt", "heading":"Luống hoa trắng",
 		"rule":"Mỗi số là một nhóm ô liền nhau. Các nhóm cách nhau ít nhất một ô.",
 		"hints":["So độ dài từng hàng với tổng số nụ và những ô trống bắt buộc giữa các nhóm.","Hàng 5 có 5 ô liền nhau trong 7 ô. Ba ô giữa chắc chắn có hoa.","Ở cột giữa, nhóm 3 nằm về phía dưới. Dùng các nhóm ở hàng 4–6 để xác định vị trí.","Ô cần xem lại"],
 		"end":"Bốn ngón nhỏ và một đệm chân. Lumi cúi xuống. “Mèo con đã đi qua đây sao?”"
+	},
+	{
+		"id":"ch01_l008", "title":"Mái nhà bị thủng",
+		"recap":"Lumi lật những miếng ngói giấy, ghép mép và nối vân để vá mái nhà. Dưới một nếp ngói có sợi len đỏ, như thể ai đó vừa lách qua.",
+		"intro":"Bà hàng xóm đưa Lumi ba miếng ngói. “Mép rách còn nguyên. Cháu thử nối các vân giấy lại xem.”",
+		"neighbor":"“Để ý vân xiên ở mép. Có hai miếng đang úp mặt.”",
+		"action":"Vá mái", "heading":"Ba miếng ngói giấy",
+		"rule":"Kéo miếng vá lên lỗ vừa khít. Chạm ↻ để lật miếng.",
+		"hints":["So mép rách trước rồi nhìn các vân xiên.","Tìm lỗ có chóp nhô cùng phía với miếng vá.","Nếu mép cong hướng ngược phía với lỗ, lật miếng rồi thử lại.","Miếng cần sửa"],
+		"end":"Mái đã kín. Dưới mép ngói, Lumi nhặt được một sợi len đỏ."
+	},
+	{
+		"id":"ch01_l009", "title":"Chú mèo đi lạc",
+		"recap":"Lumi lần theo dấu chân và sợi len tưa qua ba ngã rẽ. Chú mèo núp trong chiếc giỏ sau bụi lá. Trên vòng cổ có một dấu nhỏ mà Lumi muốn đem về hỏi bà hàng xóm.",
+		"intro":"Lumi đặt sợi len đỏ bên dấu chân đầu tiên. “Mèo con, em đi đâu rồi?”",
+		"action":"Xem manh mối",
+		"hints":["Nhìn kỹ hướng dấu móng và từng đầu sợi len.","Xem dấu ngay sát lối rẽ hiện tại.","So với dấu trên lối dẫn tới làng.","Lối đi tiếp theo"],
+		"end":"Mèo con ló đầu khỏi giỏ. Lumi thấy một dấu nhỏ trên chiếc vòng cổ."
+	},
+	{
+		"id":"ch01_l010", "title":"Ngôi nhà thức tỉnh",
+		"recap":"Mặt khắc trên vòng cổ mèo giúp Lumi nhận ra chậu đúng. Cô đọc hai bóng lá rồi thắp bốn ngọn đèn. Bên ô cửa sáng, bác làm vườn bất chợt nhớ tên người bán bánh.",
+		"intro":"Mèo con dừng bên bậu cửa. Bà hàng xóm nhìn mặt vòng cổ. “Dấu này giống nét khắc trên mấy chiếc chậu.”",
+		"neighbor":"“Đèn xưa sáng theo từng cặp. Cháu nhìn xuống bậu cửa xem còn lời dặn nào không.”",
+		"action":"Xem vòng cổ", "heading":"Ánh đèn sau cửa sổ",
+		"rule":"Chọn chậu khớp vòng cổ. Đọc hai bóng, xếp bốn đèn rồi xác nhận.",
+		"end":"Cửa sổ sáng lên. Bà đặt tay lên khung cửa. “Bác An… người bán bánh vẫn hay để dành cho ta một ổ.”"
 	}
 ]

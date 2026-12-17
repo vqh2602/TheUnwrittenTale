@@ -45,6 +45,8 @@ var direct_pressed := -1
 var direct_pointer := Vector2.ZERO
 var water_source := -1
 var water_feedback := false
+var roof_feedback := false
+var house_feedback := false
 var story: Dictionary
 var slots: Array[Rect2] = []
 
@@ -65,6 +67,8 @@ func setup(index: int, data: Dictionary) -> void:
 	slots.clear()
 	var count := 4 if index == Puzzle.Kind.SEALS else 6
 	if index == Puzzle.Kind.WATER: count = 4
+	if index == Puzzle.Kind.ROOF: count = 9
+	if index == Puzzle.Kind.HOUSE: count = 8
 	if index == Puzzle.Kind.FLOWERS: count = FlowerGrid.COUNT+1
 	for i in count:
 		match index:
@@ -74,6 +78,15 @@ func setup(index: int, data: Dictionary) -> void:
 			Puzzle.Kind.FLOWERS:
 				if i == FlowerGrid.COUNT: slots.append(Rect2(590,243,191,59))
 				else: slots.append(Rect2(198+(i%7)*49,164+(i/7)*49,46,46))
+			Puzzle.Kind.ROOF:
+				var position := [1,2,0][i%3] as int if i < 3 or i >= 6 else i%3
+				if i < 3: slots.append(Rect2(153+position*177,321,119,121))
+				elif i < 6: slots.append(Rect2(153+position*177,146,165,148))
+				else: slots.append(Rect2(281+position*177,347,42,53))
+			Puzzle.Kind.HOUSE:
+				if i < 3: slots.append(Rect2(38+i*88,226,82,106))
+				elif i < 7: slots.append(Rect2(310+(i-3)*117,354,107,81))
+				else: slots.append(Rect2(56,389,216,55))
 			Puzzle.Kind.WATER: slots.append([Rect2(230,211,146,218),Rect2(440,147,146,282),Rect2(40,196,147,190),Rect2(628,242,150,145)][i])
 			Puzzle.Kind.SHADOWS: slots.append(Rect2(238+(i%3)*119,387 if i<3 else 294,109,65 if i<3 else 93))
 			Puzzle.Kind.POCKETS:
@@ -84,6 +97,8 @@ func clear_direct_selection() -> void:
 	direct_pressed = -1
 	water_source = -1
 	water_feedback = false
+	roof_feedback = false
+	house_feedback = false
 
 func slot_at(point: Vector2) -> int:
 	for i in slots.size():
@@ -98,7 +113,7 @@ func _gui_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT): return
 	accept_event()
 	var slot := slot_at(event.position)
-	if puzzle.kind in [Puzzle.Kind.WATER,Puzzle.Kind.SHADOWS]:
+	if puzzle.kind in [Puzzle.Kind.WATER,Puzzle.Kind.SHADOWS,Puzzle.Kind.ROOF]:
 		if puzzle.solved():
 			clear_direct_selection()
 			return
@@ -109,6 +124,11 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			if direct_pressed >= 0 and slot >= 0:
 				if puzzle.kind == Puzzle.Kind.WATER: use_water_objects(direct_pressed,slot)
+				elif puzzle.kind == Puzzle.Kind.ROOF:
+					if direct_pressed < 3 and slot in [3,4,5] and not puzzle.cells[direct_pressed]:
+						puzzle.selected = direct_pressed
+						picked.emit(slot)
+					elif direct_pressed == slot: picked.emit(slot)
 				elif direct_pressed < 3 and slot < 3 and direct_pressed != slot:
 					if puzzle.selected != direct_pressed: puzzle.selected = direct_pressed
 					picked.emit(slot)
@@ -182,12 +202,14 @@ func _draw() -> void:
 		Puzzle.Kind.SHADOWS: garden_shadows()
 		Puzzle.Kind.WATER: water_jugs()
 		Puzzle.Kind.FLOWERS: flower_board()
+		Puzzle.Kind.ROOF: roof_board()
+		Puzzle.Kind.HOUSE: house_board()
 	if direct_pressed >= 0 and direct_pressed < slots.size():
 		var origin := slots[direct_pressed].get_center()
 		if origin.distance_to(direct_pointer) > 26:
 			draw_line(origin,direct_pointer,RED,2,true)
 			draw_circle(direct_pointer,7,GOLD,true,-1,true)
-	if puzzle.solved():
+	if puzzle.solved() and puzzle.kind != Puzzle.Kind.HOUSE:
 		panel(Rect2(213,463,398,36),Color("244f41"))
 		line_of_text("Ký ức đã trở về",488,20,PAPER)
 
@@ -426,3 +448,106 @@ func flower_board() -> void:
 	line_of_text("Chạm để đổi chế độ",327,17,INK,686)
 	line_of_text("Ô được chọn",378,17,INK,686)
 	line_of_text("Hàng %d · Cột %d" % [flower_cursor/7+1,flower_cursor%7+1],405,21,RED,686)
+
+func roof_paper(index: int, flipped: bool, center: Vector2, tint: Color) -> void:
+	var outline := PackedVector2Array()
+	for point in Puzzle.Roof.shape(index,flipped):
+		outline.append(center+Vector2(point.x,-point.y)*260)
+	draw_colored_polygon(outline,tint)
+	var lean := -1.0 if flipped else 1.0
+	for parallel in [-12,0,12]:
+		var start := center + Vector2(-21*lean,14+parallel)
+		var finish := center + Vector2(20*lean,-11+parallel)
+		draw_line(start,finish,Color("d3936b"),2,true)
+
+func roof_board() -> void:
+	panel(Rect2(118,126,588,181),Color("a95c43"))
+	for i in 3:
+		var socket := slots[i+3]
+		var piece := slots[i]
+		var done: bool = puzzle.cells[i] == 1
+		roof_paper(i,false,socket.get_center(),Color("9c4a34") if done else Color("523a2d"))
+		draw_rect(socket.grow(-2),Color("c98561"),false,1,true)
+		if done: continue
+		panel(piece,Color("e9cf9e") if puzzle.selected == i else Color("f4e3bd"))
+		if puzzle.selected == i: draw_rect(piece.grow(-2),RED,false,2,true)
+		roof_paper(i,puzzle.cells[i+3] == 1,piece.get_center(),Color("ae6045"))
+		line_of_text(str(i+1),piece.end.y+13,17,INK,piece.get_center().x)
+		panel(slots[i+6],Color("d7b47f"),8)
+		line_of_text("↻",380,27,INK,slots[i+6].get_center().x)
+	if not puzzle.solved():
+		var instruction := "Chạm một miếng rồi chạm lên mái cũng được"
+		if puzzle.selected >= 0: instruction = "Chọn lỗ có mép và vân khớp với miếng đang cầm"
+		if roof_feedback: instruction = "Mép hoặc đường vân chưa khớp. Thử lật miếng vá."
+		line_of_text(instruction,484,20,RED if roof_feedback else INK)
+
+func house_symbol(id: int, center: Vector2, ink: Color, cut := false) -> void:
+	match id:
+		Puzzle.House.MOON:
+			var outline := PackedVector2Array()
+			for i in 15:
+				outline.append(center+Vector2.UP.rotated(PI*.13-i*PI*.112)*18)
+			outline.append_array(PackedVector2Array([center+Vector2(5,10),center+Vector2(-2,0),center+Vector2(1,-9)]))
+			draw_colored_polygon(outline,ink)
+		Puzzle.House.STAR:
+			var outline := PackedVector2Array()
+			for i in 10: outline.append(center+Vector2.UP.rotated(i*PI*.2)*(18 if i%2==0 else 8))
+			draw_colored_polygon(outline,ink)
+		Puzzle.House.LEAF:
+			draw_colored_polygon(PackedVector2Array([center+Vector2(-16,15),center+Vector2(-12,-4),
+				center+Vector2(1,-14),center+Vector2(17,-17),center+Vector2(13,1),center+Vector2(4,13)]),ink)
+		_:
+			draw_colored_polygon(PackedVector2Array([center+Vector2(-17,9),center+Vector2(-10,-9),
+				center+Vector2(-5,-15),center+Vector2(5,-15),center+Vector2(10,-9),center+Vector2(17,9)]),ink)
+			draw_circle(center+Vector2(0,15),3,ink)
+	if cut:
+		draw_polyline(PackedVector2Array([center+Vector2(-20,15),center+Vector2(-13,21),
+			center+Vector2(-8,13)]),RED,3.5,true)
+
+func house_board() -> void:
+	const House = preload("res://systems/puzzle/house_logic.gd")
+	line_of_text("Vòng cổ mèo",132,21,INK,166)
+	draw_circle(Vector2(166,173),29,Color("d4a65f"),true,-1,true)
+	house_symbol(House.COLLAR_GLYPH,Vector2(166,172),INK,true)
+	line_of_text("So hình và vết khía",214,16,INK,166)
+	for i in 3:
+		var box := slots[i]
+		panel(box,Color("e9c78b") if puzzle.cells[0] == i else Color("f2dfb6"),8)
+		var x := box.get_center().x
+		draw_colored_polygon(PackedVector2Array([Vector2(x-28,box.position.y+26),
+			Vector2(x+28,box.position.y+26),Vector2(x+20,box.end.y-14),Vector2(x-20,box.end.y-14)]),Color("bb8653"))
+		house_symbol(House.POT_GLYPHS[i],Vector2(x,box.get_center().y+5),INK,House.POT_NOTCHED[i])
+		if puzzle.cells[0] == i: draw_rect(box.grow(-2),RED,false,2,true)
+	panel(Rect2(304,112,477,221),Color("e8d5a9"),12)
+	line_of_text("Từ gốc tới ngọn, hai đèn bật liền nhau",140,19,INK,542)
+	if puzzle.cells[0] >= 0:
+		var pairs: Array = House.SHADOWS[puzzle.cells[0]]
+		var x := 412.0
+		for pair: Array in pairs:
+			draw_colored_polygon(PackedVector2Array([Vector2(x-73,252),Vector2(x-53,194),
+				Vector2(x+12,169),Vector2(x+88,179),Vector2(x+65,235),Vector2(x+11,254)]),Color("4f6451"))
+			house_symbol(pair[0],Vector2(x-43,223),PAPER)
+			house_symbol(pair[1],Vector2(x+52,206),PAPER)
+			line_of_text("→",224,30,PAPER,x+4)
+			line_of_text("Gốc",281,16,INK,x-43)
+			line_of_text("Ngọn",281,16,INK,x+52)
+			x += 241
+	else:
+		line_of_text("Chọn chậu để xem bóng lá",227,23,INK,542)
+	line_of_text("Dấu trên vòng cổ sáng sau cùng",311,20,RED,542)
+	for i in 4:
+		var box := slots[i+3]
+		var position := puzzle.cells.slice(1).find(i)
+		panel(box,Color("e5b76c") if position >= 0 else Color("31564a"),10)
+		var center := box.get_center()
+		house_symbol(i,center-Vector2(0,9),INK if position >= 0 else PAPER)
+		line_of_text(House.LAMPS[i],center.y+26,18,INK if position >= 0 else PAPER,center.x)
+		if position >= 0:
+			draw_circle(box.position+Vector2(17,16),12,RED,true,-1,true)
+			line_of_text(str(position+1),box.position.y+21,16,PAPER,box.position.x+17)
+	if puzzle.cells.size() == 5:
+		panel(slots[7],Color("a55238"),10)
+		line_of_text("Xác nhận",425,22,PAPER,slots[7].get_center().x)
+	var feedback := "Bốn đèn chỉ sáng khi xác nhận cả thứ tự."
+	if house_feedback: feedback = "Chậu hoặc thứ tự chưa khớp. Hoàn tác để xem lại."
+	line_of_text(feedback,480,20,RED if house_feedback else INK)

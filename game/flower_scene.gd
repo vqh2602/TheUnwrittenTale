@@ -14,6 +14,7 @@ var bloom_scale := 0.0:
 		if visible: update_crop()
 var seedlings: Array[int] = []
 var seed_bag: MeshInstance3D
+var clue_sheet: MeshInstance3D
 var audio := AudioStreamPlayer.new()
 var flowering := false
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	seed_bag = bag.finish(self)
 	seed_bag.position = CENTER+Vector3(1.1,.09,.85)
 	seed_bag.rotation.x = -.72
+	build_clue_sheet()
 	sprout_mesh = make_crop(false)
 	bloom_mesh = make_crop(true)
 	crop.multimesh = MultiMesh.new()
@@ -48,6 +50,42 @@ func _ready() -> void:
 	add_child(crop)
 	audio.bus = &"SFX"
 	add_child(audio)
+
+func build_clue_sheet() -> void:
+	var card := Art.new()
+	for side in [-1,1]: card.rect(side*.29-.035,-.65,.07,.33,"876043",-.035,.048)
+	card.rect(-.45,-.39,.9,.80,"916341",0,.075)
+	card.cut([-.41,-.35,.39,-.35,.414,.302,.324,.373,-.402,.38],"fff0cd",.025,.023)
+	card.cut([.324,.373,.32,.291,.414,.302],"dcbb82",.042,.008)
+	for i in range(8):
+		card.rect(-.236+i*.075,-.286,.006,.40,"b68d5b",.045,.005)
+	for i in range(7):
+		card.rect(-.235,-.286+i*.066,.529,.006,"b68d5b",.045,.005)
+	clue_sheet = card.finish(self)
+	clue_sheet.name = "BudClueSheet"
+	clue_sheet.position = CENTER+Vector3(-1.62,.14,.76)
+	clue_sheet.rotation.x = -.60
+	sheet_label("SỐ NỤ",Vector2(0,.257),.107)
+	for row in Grid.HEIGHT:
+		sheet_label(clue_text(true,row),Vector2(-.321,.078-row*.066),.041)
+	for column in Grid.WIDTH:
+		sheet_label(clue_text(false,column).replace(" ","\n"),Vector2(-.196+column*.075,.154),.039)
+
+func clue_text(row: bool, index: int) -> String:
+	var counts := PackedStringArray()
+	for count in Grid.clues(row,index): counts.append(str(count))
+	return " ".join(counts)
+
+func sheet_label(value: String, point: Vector2, height: float) -> void:
+	var label := Label3D.new()
+	label.text = value
+	label.font_size = 48
+	label.pixel_size = height/48.0
+	label.position = Vector3(point.x,point.y,.054)
+	label.modulate = Color("563f2e")
+	label.outline_size = 0
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	clue_sheet.add_child(label)
 
 func make_crop(bloom: bool) -> Mesh:
 	var paper := Art.new()

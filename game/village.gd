@@ -5,6 +5,7 @@ const VIEWS := [Vector3(.65,8,10), Vector3(-3,8,10), Vector3(-.75,1.56,7.6)]
 const START := Vector3(.88,.06,1.7)
 const TARGET := Vector3(.24,.065,0)
 var camera := Camera3D.new()
+var walking := preload("res://systems/character/village_walking.gd").new()
 var lumi: MeshInstance3D
 var bridge: MeshInstance3D
 const LEVELS = preload("res://game/chapter.gd").LEVELS
@@ -20,6 +21,9 @@ var showing_solution := false
 var solved := false
 var busy := false
 const FlowerGrid = preload("res://systems/puzzle/flower_grid.gd")
+var awake := preload("res://game/awake_scene.gd").new()
+var trail := preload("res://game/cat_scene.gd").new()
+var roof := preload("res://game/roof_scene.gd").new()
 var flowers := preload("res://game/flower_scene.gd").new()
 var well := preload("res://game/well_scene.gd").new()
 var garden := preload("res://game/garden_scene.gd").new()
@@ -45,6 +49,7 @@ var hint_button: Button
 var camera_button: Button
 var view := 0
 var motion: Tween
+var stage_walk_origin := Vector2.ZERO
 var tap := AudioStreamPlayer.new()
 
 func _ready() -> void:
@@ -97,6 +102,12 @@ func _ready() -> void:
 	bridge.position = TARGET+Vector3.UP*.15
 	bridge.rotation.y = .86
 	add_child(camera)
+	walking.actor = lumi
+	walking.camera = camera
+	walking.destination_marker = make_walk_marker()
+	walking.static_footprints = art.walk_footprints
+	walking.can_move = func() -> bool: return not busy and not page.visible and not menu.visible
+	add_child(walking)
 	set_view(0)
 	var spark := Art.new()
 	spark.star()
@@ -108,6 +119,9 @@ func _ready() -> void:
 	add_child(garden)
 	add_child(well)
 	add_child(flowers)
+	add_child(roof)
+	add_child(trail)
+	add_child(awake)
 	for side in [-1,1]:
 		var gate := Art.new()
 		gate.gate_half(-side)
@@ -118,13 +132,24 @@ func _ready() -> void:
 	load_level(mini(next,LEVELS.size()-1))
 	if next == LEVELS.size():
 		solved = true
-		for i in FlowerGrid.COUNT:
-			page.puzzle.cells[i] = FlowerGrid.target(i)
-		flowers.sync(page.puzzle.cells)
-		flowers.start_bloom()
-		flowers.bloom_scale = 1
+		page.puzzle.cells = page.puzzle.House.SOLUTION.duplicate()
+		awake.awaken()
+		update_walk_area()
 		say(LEVELS[level].end)
 		refresh()
+
+func make_walk_marker() -> MeshInstance3D:
+	var marker := Art.new()
+	marker.frame = Transform3D(Basis(Vector3.RIGHT,-PI/2),Vector3.ZERO)
+	for i in 10:
+		var a := TAU*i/10
+		var b := a+.50
+		marker.cut([.19*cos(a),.19*sin(a),.224*cos(a),.224*sin(a),
+			.224*cos(b),.224*sin(b),.19*cos(b),.19*sin(b)],"b9833b",0,.005)
+	var model := marker.finish(self)
+	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	model.hide()
+	return model
 
 func next_level() -> int:
 	for i in LEVELS.size():
@@ -218,6 +243,7 @@ func build_ui() -> void:
 
 func open_book() -> void:
 	if busy: return
+	walking.stop()
 	tap.play()
 	show_book()
 
@@ -250,6 +276,30 @@ func load_level(index: int) -> void:
 
 func set_view(index: int) -> void:
 	view = index
+	apply_view()
+	walking.reframe()
+
+func apply_view() -> void:
+	if level == 9:
+		var house_views := [Vector3(-1.51,3.35,1.98),Vector3(.42,3.11,1.42),Vector3(-1.62,1.92,1.93)]
+		camera.position = house_views[view]
+		camera.fov = 43
+		camera.look_at(awake.CENTER+Vector3(0,.98,.39))
+		return
+	if level == 8:
+		var step := mini(page.puzzle.cells.size(),2)
+		var point: Vector3 = trail.SPOTS[step]
+		var angles := [Vector3(-.12,3.24,3.53),Vector3(-2.2,3.08,3.27),Vector3(-.45,1.72,3.46)]
+		camera.position = point+angles[view]
+		camera.fov = 46
+		camera.look_at(point+Vector3(0,.15,-.32))
+		return
+	if level == 7:
+		var roof_views := [Vector3(-1.3,3.55,1.66),Vector3(.55,3.15,1.12),Vector3(-1.87,2.02,1.55)]
+		camera.position = roof_views[view]
+		camera.fov = 43
+		camera.look_at(roof.CENTER+Vector3(.04,.92,.04))
+		return
 	if level == 6:
 		var bed_views := [Vector3(.25,4.99,6.3),Vector3(-2.47,4.55,5.64),Vector3(.42,2.65,6.15)]
 		camera.position = bed_views[view]
@@ -280,7 +330,10 @@ func set_view(index: int) -> void:
 
 func next_view() -> void:
 	tap.play()
+	var offset := camera.position-walking.camera_home
 	set_view((view+1)%VIEWS.size())
+	camera.position += offset
+	walking.reframe()
 
 func on_caption_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -297,10 +350,18 @@ func say(line: String) -> void:
 func show_hint() -> void:
 	if solved or busy: return
 	tap.play()
+	if level == 8:
+		say(page.puzzle.Trail.HINTS[hint])
+		hint = mini(hint+1,3)
+		return
 	page.show()
 	if level == 0 and hint == 3 and page.puzzle.selected >= 0: page.puzzle.undo()
 	refresh()
 	hint_visible = true
+	if level == 9:
+		say(page.puzzle.House.HINTS[hint])
+		hint = mini(hint+1,3)
+		return
 	var line: String = LEVELS[level].hints[hint]
 	showing_solution = hint == 3
 	if showing_solution:
@@ -312,6 +373,7 @@ func show_hint() -> void:
 			4: line = garden_hint()
 			5: line = water_hint()
 			6: line = flower_hint()
+			7: line = roof_hint()
 	say(line)
 	hint = mini(LEVELS[level].hints.size()-1,hint+1)
 
@@ -323,6 +385,13 @@ func remaining_pocket_pairs() -> String:
 		if page.puzzle.cells[i] != owner:
 			pairs.append("%s → %s" % [data.garments[i],data.owners[owner]])
 	return " · ".join(pairs)
+
+func roof_hint() -> String:
+	for i in 3:
+		if page.puzzle.cells[i]: continue
+		if page.puzzle.cells[i+3]: return "Lật miếng %d bằng dấu ↻." % (i+1)
+		return "Đưa miếng %d lên lỗ %s." % [i+1,["bên trái","ở giữa","bên phải"][i]]
+	return "Mái đã vá kín."
 
 func flower_hint() -> String:
 	var index := FlowerGrid.hint_cell(page.puzzle.cells)
@@ -358,30 +427,44 @@ func reset() -> void:
 
 func undo() -> void:
 	var was_open := page.visible or busy or solved
+	var keep_position := not busy and not solved and level != 8
+	walking.stop()
+	var at := lumi.position
+	var angle := camera.transform
+	var lens := camera.fov
 	page.puzzle.undo()
 	restore()
-	page.visible = was_open
+	if keep_position:
+		lumi.position = at
+		camera.transform = angle
+		camera.fov = lens
+		walking.reframe()
+	page.visible = was_open and level != 8
 	if level == 0: portrait.play("slide",.74)
 	else: tap.play()
 	refresh()
 
 func restore() -> void:
+	walking.stop()
 	if motion: motion.kill()
 	page.clear_direct_selection()
 	page.turn = 0
 	portrait.reset(level < 2)
 	portrait.scraps.visible = level == 0
 	lanterns.reset(level == 1,page.puzzle.cells)
-	gate_scene.reset(level >= 2,page.puzzle.cells.size())
+	gate_scene.reset(level >= 2 and level != 8,page.puzzle.cells.size())
 	neighbor_scene.reset(level == 3)
 	garden.reset(level == 4,page.puzzle.cells)
 	well.reset(level == 5,page.puzzle.cells)
 	flowers.reset(level == 6,page.puzzle.cells)
+	roof.reset(level == 7,page.puzzle.cells)
+	trail.reset(level == 8,page.puzzle.cells.size())
+	awake.reset(level == 9)
 	set_view(view)
 	busy = false
 	solved = false
 	lumi.rotation.z = 0
-	lumi.position = [START,BANK,Vector3(-.34,.065,-.77),Vector3(1.31,.06,-1.91),Vector3(-.90,.06,-2.28),Vector3(1.73,.06,-3.11),Vector3(1.59,.06,1.81)][level]
+	lumi.position = [START,BANK,Vector3(-.34,.065,-.77),Vector3(1.31,.06,-1.91),Vector3(-.90,.06,-2.28),Vector3(1.73,.06,-3.11),Vector3(1.59,.06,1.81),Vector3(-.46,.06,-1.69),Vector3(.72,.06,4.36),Vector3(-.86,.06,-.94)][level]
 	star.visible = level == 0
 	star.position = Vector3(.26,.8,.94)
 	bridge.visible = level > 0
@@ -406,9 +489,55 @@ func restore() -> void:
 	elif level == 6:
 		gate_scene.reveal_neighbor()
 		gate_scene.neighbor.position = Vector3(-1.62,.06,1.20)
+	elif level == 7:
+		gate_scene.reveal_neighbor()
+		gate_scene.neighbor.position = Vector3(-3.15,.06,-1.61)
+	elif level == 8:
+		place_trail_stage()
+	elif level == 9:
+		gate_scene.reveal_neighbor()
+		gate_scene.neighbor.position = awake.CENTER+Vector3(1.14,0,.63)
 	hint_visible = false
-	say(LEVELS[level].intro)
+	if level == 8: trail_note()
+	else: say(LEVELS[level].intro)
+	update_walk_area()
+	stage_walk_origin = walking.flat(lumi.position)
+	walking.reframe()
 	refresh()
+
+func walk_box(center: Vector3, width: float, depth: float) -> Rect2:
+	var extent := Vector2(width,depth)*.5
+	return Rect2(Vector2(center.x,center.z)-extent,extent*2)
+
+func update_walk_area() -> void:
+	var props: Array[Rect2] = []
+	match level:
+		3:
+			props.append(walk_box(neighbor_scene.BENCH,1.49,.32))
+			props.append(walk_box(neighbor_scene.CUP_TABLE,1.5,.82))
+		4:
+			props.append(walk_box(garden.CENTER,2.64,.16))
+			props.append(walk_box(garden.CENTER+Vector3(0,0,.53),1.54,.33))
+		5:
+			props.append(walk_box(well.CENTER,1.89,1.89))
+		6:
+			props.append(walk_box(flowers.CENTER,2.75,2.23))
+			props.append(walk_box(flowers.clue_sheet.position,.9,.38))
+		7:
+			props.append(walk_box(roof.CENTER+Vector3(0,0,-.88),2.06,1.02))
+		8:
+			props.append(walk_box(trail.BASKET,.70,.55))
+		9:
+			props.append(walk_box(awake.CENTER+Vector3(0,0,-.58),2.35,1.28))
+			props.append(walk_box(awake.CENTER+Vector3(0,0,.75),1.89,.44))
+	# Keep route barriers equivalent to the bridge and gate puzzle states.
+	walking.rebuild(level >= 2 or (level == 1 and solved),level == 2 and not solved,props)
+
+func prepare_scene_motion() -> void:
+	walking.stop()
+	if walking.flat(lumi.position).distance_to(stage_walk_origin) > .9:
+		set_view(view)
+	busy = true
 
 func refresh() -> void:
 	book_button.text = "Nhật ký"
@@ -420,6 +549,8 @@ func refresh() -> void:
 	primary.visible = not busy
 	if solved:
 		primary.text = "Màn tiếp" if level+1 < LEVELS.size() else "Xem nhật ký"
+	elif level == 8 and page.puzzle.cells.size() == page.puzzle.Trail.COUNT:
+		primary.text = "Xác nhận đường"
 	else:
 		primary.text = "Xem làng" if page.visible else LEVELS[level].action
 	primary.accessibility_name = primary.text
@@ -432,7 +563,12 @@ func act() -> void:
 		if level+1 >= LEVELS.size(): show_book()
 		else: load_level(level+1)
 		return
+	if level == 8:
+		if page.puzzle.cells.size() == page.puzzle.Trail.COUNT: confirm_cat_route()
+		else: trail_note()
+		return
 	page.visible = not page.visible
+	if page.visible: walking.stop()
 	if level == 0:
 		portrait.play("turn",1.12 if page.visible else .91)
 		hint_visible = false
@@ -440,7 +576,13 @@ func act() -> void:
 	refresh()
 
 func choose(index: int) -> void:
+	if level == 8:
+		follow_cat(index)
+		return
 	if busy or solved or not page.visible: return
+	if level == 9:
+		choose_house(index)
+		return
 	var choice_count := page.puzzle.WATER_ACTIONS.size() if level == 5 else page.slots.size()
 	if index < 0 or index >= choice_count: return
 	if level == 6 and index == FlowerGrid.COUNT:
@@ -508,15 +650,25 @@ func choose(index: int) -> void:
 			page.water_feedback = true
 		if showing_solution and hint_visible and not page.puzzle.solved():
 			say(water_hint())
-	else:
+	elif level == 6:
 		flowers.sync(page.puzzle.cells)
 		flowers.play(preload("res://game/audio/flower_seed.wav"),.82 if page.mark_empty else 1.0)
 		if showing_solution and hint_visible and not page.puzzle.solved():
 			say(flower_hint())
+	else:
+		page.roof_feedback = previous >= 0 and index in [3,4,5] and page.puzzle.history.size() == history_size
+		roof.sync(page.puzzle.cells)
+		if page.roof_feedback:
+			roof.play(preload("res://game/audio/paper_tap.wav"),.65)
+		elif index >= 6:
+			roof.play(preload("res://game/audio/turn.wav"),1.2)
+		else:
+			roof.play(preload("res://game/audio/slide.wav"))
+		if showing_solution and hint_visible and not page.puzzle.solved(): say(roof_hint())
 	if not page.puzzle.solved():
 		refresh()
 		return
-	busy = true
+	prepare_scene_motion()
 	refresh()
 	motion = create_tween().set_trans(Tween.TRANS_SINE)
 	motion.tween_interval(.85)
@@ -589,11 +741,91 @@ func choose(index: int) -> void:
 		motion.tween_callback(well.seeds.show)
 		motion.tween_property(well.seeds,"position:y",well.CENTER.y+well.HIGH+.52,.38)
 		motion.tween_callback(well.play.bind(preload("res://game/audio/found_apron.wav"),.91))
-	else:
+	elif level == 6:
 		motion.tween_callback(flowers.start_bloom)
 		motion.tween_callback(flowers.play.bind(preload("res://game/audio/flower_bloom.wav")))
 		motion.tween_property(flowers,"bloom_scale",1.0,1.4)
 		motion.parallel().tween_property(camera,"fov",camera.fov-4,1.15)
+	else:
+		motion.tween_property(camera,"fov",camera.fov-2,.56)
+		motion.tween_callback(roof.yarn.show)
+		motion.tween_callback(roof.play.bind(preload("res://game/audio/found_apron.wav"),1.08))
+	motion.tween_callback(finish_step)
+
+func place_trail_stage() -> void:
+	walking.stop()
+	var step := page.puzzle.cells.size()
+	lumi.position = trail.SPOTS[mini(step,2)]+Vector3(1.05,-.015,.61)
+	stage_walk_origin = walking.flat(lumi.position)
+	trail.sync(mini(step,2) if not solved else step)
+	set_view(view)
+
+func choose_house(index: int) -> void:
+	if index == 7:
+		if page.puzzle.cells.size() == 5: confirm_house()
+		return
+	var before := page.puzzle.history.size()
+	page.puzzle.choose(index)
+	if page.puzzle.history.size() != before:
+		page.house_feedback = false
+		if index < 3: awake.play(preload("res://game/audio/slide.wav"),.91)
+		else: awake.play(preload("res://game/audio/paper_tap.wav"),.96+(index-3)*.1)
+	refresh()
+
+func confirm_house() -> void:
+	if not page.puzzle.solved():
+		page.house_feedback = true
+		awake.play(preload("res://game/audio/seal_mismatch.wav"))
+		refresh()
+		return
+	prepare_scene_motion()
+	page.hide()
+	refresh()
+	motion = create_tween().set_trans(Tween.TRANS_SINE)
+	motion.tween_property(camera,"fov",camera.fov-3,.5)
+	for id: int in page.puzzle.cells.slice(1):
+		motion.tween_callback(awake.flames[id].show)
+		motion.tween_callback(awake.play.bind(preload("res://game/audio/wick.wav"),.88+id*.13))
+		motion.tween_interval(.24)
+	motion.tween_callback(awake.awaken)
+	motion.tween_callback(awake.play.bind(preload("res://game/audio/found_apron.wav"),.94))
+	motion.tween_property(gate_scene.neighbor,"rotation:z",-.10,.36)
+	motion.tween_property(gate_scene.neighbor,"rotation:z",0.0,.32)
+	motion.tween_callback(finish_step)
+
+func trail_route_label() -> String:
+	var route := PackedStringArray()
+	for side: int in page.puzzle.cells: route.append(str(side+1))
+	return " → ".join(route)
+
+func trail_note() -> void:
+	var count := page.puzzle.cells.size()
+	var heading := "Ngã %d/3" % (count+1) if count < 3 else "Đường đã chọn"
+	if count > 0: heading += " · "+trail_route_label()
+	say(heading+"\n"+page.puzzle.Trail.NOTE)
+
+func follow_cat(index: int) -> void:
+	if busy or solved or menu.visible or index < 0 or index >= page.puzzle.Trail.COUNT: return
+	if page.puzzle.cells.size() >= page.puzzle.Trail.COUNT: return
+	page.puzzle.choose(index)
+	place_trail_stage()
+	trail.play(preload("res://game/audio/slide.wav"),.83)
+	trail_note()
+	refresh()
+
+func confirm_cat_route() -> void:
+	if not page.puzzle.solved():
+		trail.play(preload("res://game/audio/paper_tap.wav"),.75)
+		say("Tuyến %s chưa khớp. Hoàn tác để xem lại các ngã rẽ.\n%s" % [trail_route_label(),page.puzzle.Trail.NOTE])
+		return
+	prepare_scene_motion()
+	trail.sync(page.puzzle.Trail.COUNT)
+	refresh()
+	motion = create_tween().set_trans(Tween.TRANS_SINE)
+	motion.tween_property(lumi,"position",trail.BASKET+Vector3(.73,0,.40),.7)
+	motion.tween_callback(trail.reveal_cat)
+	motion.tween_callback(trail.play.bind(preload("res://game/audio/cat_call.wav")))
+	motion.tween_property(trail.cat,"position:y",trail.BASKET.y+.34,.59)
 	motion.tween_callback(finish_step)
 
 func reveal_crossing() -> void:
@@ -604,6 +836,8 @@ func reveal_crossing() -> void:
 func finish_step() -> void:
 	busy = false
 	solved = true
+	update_walk_area()
+	walking.reframe()
 	say(LEVELS[level].end)
 	if not progress.mark(LEVELS[level].id):
 		say("Không lưu được tiến độ. Hãy kiểm tra tệp lưu.")
@@ -650,25 +884,43 @@ func _unhandled_input(event: InputEvent) -> void:
 		next_view()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
+			KEY_X:
+				if level == 7 and page.puzzle.selected >= 0: choose(6+page.puzzle.selected)
 			KEY_H: show_hint()
 			KEY_R: restart()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6: choose(event.keycode-KEY_1)
+			KEY_7, KEY_8:
+				if level == 9: choose(event.keycode-KEY_1)
 			KEY_M: open_book()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not page.visible:
 		if busy: return
 		if solved:
-			if level >= 2 and event.position.distance_to(camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.64)) < 55:
+			if gate_scene.visible and gate_scene.neighbor.visible and event.position.distance_to(camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.64)) < 55:
+				walking.stop()
 				say(LEVELS[level].end)
+			else: walking.walk_to(event.position)
+			return
+		if level == 8:
+			var step := page.puzzle.cells.size()
+			if step >= page.puzzle.Trail.COUNT: return
+			for side in page.puzzle.Trail.COUNT:
+				var point := camera.unproject_position(trail.targets[step*page.puzzle.Trail.COUNT+side])
+				if event.position.distance_to(point) < 54:
+					follow_cat(side)
+					return
+			walking.walk_to(event.position)
 			return
 		if level >= 3:
 			var npc := camera.unproject_position(gate_scene.neighbor.global_position+Vector3.UP*.59)
 			if event.position.distance_to(npc) < 48:
+				walking.stop()
 				if level == 3: neighbor_scene.set_second_cup()
 				say(LEVELS[level].neighbor)
 				return
 		if level < 2:
 			var center := camera.unproject_position(portrait.robin.global_position+Vector3.UP*.32)
 			if event.position.distance_to(center) < 46:
+				walking.stop()
 				portrait.greet()
 				say(LEVELS[level].bird)
 				return
@@ -676,7 +928,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.position.distance_to(camera.unproject_position(piece.global_position)) < 32:
 					act()
 					return
-		var targets := [[star],[bridge],gates,[neighbor_scene.garment_rack],[garden.wall],[well.masonry],[flowers.bed]][level] as Array
+		var targets := [[star],[bridge],gates,[neighbor_scene.garment_rack],[garden.wall],[well.masonry],[flowers.bed,flowers.clue_sheet],[roof.house],[],[awake.cottage]][level] as Array
 		var best := 84.0
 		var selected := -1
 		for i in targets.size():
@@ -686,3 +938,4 @@ func _unhandled_input(event: InputEvent) -> void:
 				selected = i
 				best = distance
 		if selected >= 0: act()
+		else: walking.walk_to(event.position)

@@ -1,10 +1,10 @@
 # AGENTS.md — THE UNWRITTEN TALE
 
-> Master Agent Instructions v1.1 | Game 3D giải đố giấy thủ công | 12 chương × 50 màn = 600 màn
+> Master Agent Instructions v1.2 | Game 3D giải đố giấy thủ công | 12 chương × 50 màn = 600 màn
 > Tên dự án tạm thời: The Unwritten Tale / Câu chuyện chưa được viết. Tên thương mại chưa chốt.
 > Tài liệu này là quy tắc làm việc lâu dài cho coding agent, không phải xác nhận rằng game đã được triển khai.
 
-> **Kịch bản 600 màn đầu** — Đọc [Narrative System V3.1](docs/narrative/NARRATIVE_SYSTEM_V3_1.md) trước khi viết, sửa hoặc kiểm thử cốt truyện, lời thoại, nhân vật, phân cảnh và kết thúc của Volume I.
+> **Kịch bản và hành trình** — Đọc [Hành trình thế giới V2](docs/narrative/WORLD_JOURNEY_V2.md), [Hành trình 12 chương](docs/narrative/CHAPTER_JOURNEYS.md) và [Narrative System V3.1](docs/narrative/NARRATIVE_SYSTEM_V3_1.md) trước khi sửa hoặc kiểm thử cốt truyện. Tra [hồ sơ Chương 01](docs/CHAPTER_01.md) và [chuẩn hồ sơ từng màn](docs/narrative/LEVEL_NARRATIVE_BIBLE.md) khi biên soạn.
 >
 > **Giải đố** — Đọc [Puzzle System V2.0](docs/puzzle/PUZZLE_MECHANICS_CATALOG.md) trước khi thiết kế, sửa hoặc kiểm thử màn chơi. Đây là nguồn tra cứu duy nhất cho 120 loại câu đố thuộc 20 nhóm.
 
@@ -129,15 +129,14 @@ Ba kết thúc: khôi phục bản gốc; viết câu chuyện mới để cả 
 
 Mỗi chương: 01–10 học cơ chế và giới thiệu xung đột; 11–20 khám phá; 21–30 biến cố; 31–40 khủng hoảng; 41–50 giải quyết, cao trào và chuyển chương. Màn 10/20/30/40/50 là puzzle boss nhiều bước, không phải đánh boss. Độ khó theo nhịp sóng, tránh tăng dốc liên tục. Mỗi nhóm 10 màn có setup, phát triển, payoff. Không thêm cơ chế mới giữa câu đố nếu chưa có tutorial an toàn.
 
-Chương 01 — danh mục 50 màn đã thống nhất làm baseline, giữ ID ổn định:
+### Hành trình, cư dân và tuyến phụ
 
-- 01–10: Cô bé giấy; Lối đi đầu tiên; Cánh cổng gãy; Người hàng xóm; Khu vườn lộn xộn; Chiếc giếng cạn; Những bông hoa trắng; Mái nhà bị thủng; Chú mèo đi lạc; Ngôi nhà thức tỉnh.
-- 11–20: Con đường đến chợ; Quầy hàng bỏ trống; Người thợ bánh; Lò bánh lạnh; Chiếc xe kéo; Những lá thư; Bưu điện im lặng; Cối xay gió; Cánh đồng khô; Phiên chợ trở lại.
-- 21–30: Dấu chân kỳ lạ; Hàng rào bí mật; Căn nhà không cửa; Chiếc gương cũ; Bức ảnh bị xé; Người không có tên; Căn gác mái; Bản đồ thất lạc; Đường hầm dưới giếng; Bí mật dưới lòng đất.
-- 31–40: Cơn gió lạ; Mái nhà bay mất; Dòng nước tràn; Con đường bị xé; Bóng tối đầu tiên; Những ngọn đèn tắt; Đêm không trăng; Người dân biến mất; Vết mực đen; Ngôi làng sụp đổ.
-- 41–50: Chiếc chuông bị vỡ; Tháp chuông nghiêng; Bánh răng thất lạc; Sợi dây cuối cùng; Âm thanh bị đánh cắp; Ký ức của trưởng làng; Trang sách bị khóa; Bình minh chưa đến; Điều ước của ngôi làng; Tiếng chuông thức tỉnh.
-
-Chương 02–12 hiện có hướng truyện và cơ chế, chưa có 550 kịch bản màn riêng được duyệt. Agent phải biên soạn dần một level bible chi tiết, theo canon và kiểm tra trùng lặp trước khi sản xuất. Không đánh dấu các màn này là đã thiết kế chỉ vì đã cấp ID.
+- Mỗi chương có 8–12 địa điểm chính, 6–12 NPC có tên, tạo hình, tính cách, hoàn cảnh, mục tiêu và câu chuyện riêng, cùng một tuyến chính và 3–5 tuyến phụ. Trung bình cứ 3–6 màn có thay đổi đáng kể về khu vực, mục tiêu, người cùng hành động hoặc trạng thái thế giới. Dùng lộ trình trong [Hành trình 12 chương](docs/narrative/CHAPTER_JOURNEYS.md).
+- Cho Lumi đi tới lối ra, gặp cư dân mới hoặc dùng phương tiện khi đổi địa điểm. Mỗi lần chuyển cần lý do, dấu hiệu, điều kiện mở, điểm đi và điểm đến. Sau câu đố, trả kết quả ở nơi xảy ra hoặc nơi nhân vật đang có mặt. Không thiết kế vòng mặc định quay lại người giao việc. Cho Lumi rời vùng bằng một hành động cụ thể sau màn 50.
+- NPC có thể chuyển khu, rời nhóm hoặc xuất hiện lại theo cờ sự kiện. Mỗi cảnh ghi ai có mặt và họ đang làm gì. Kể qua vật chứng, hành động, thay đổi cảnh quan, âm thanh, thoại ngắn và ký ức. Sự kiện buồn cần thời gian gieo và chỗ thở.
+- Chương 01 có [11 khu và hồ sơ 50 màn](docs/CHAPTER_01.md). Bà Mến mở đầu và giữ tuyến EM01. Vườn, chợ, thư, bến hồ và tháp do các cư dân khác điều phối. Khu đầu tiên cần nối vào game là đường từ đèn sáng màn 10 sang chợ màn 11.
+- Giữ ID và cơ chế của màn đã chạy. Dùng V2 cho lộ trình, tuyến phụ và chuyển địa điểm. Dùng V3.1 cho các mốc cảm xúc, bí mật và kết thúc đã chốt. Hồ sơ Chương 01 là nguồn tên và thứ tự màn, thay danh mục cũ từng lặp trong file này.
+- Chương 02–12 đã có đề cương vùng, cư dân và tuyến phụ. Biên soạn từng màn theo [Hồ sơ kịch bản từng màn](docs/narrative/LEVEL_NARRATIVE_BIBLE.md) trước khi sản xuất. Không cộng các mốc hồi, ID hoặc dữ liệu trống vào tiến độ màn chi tiết.
 
 ## 08. Puzzle design và contract dữ liệu
 
@@ -145,7 +144,7 @@ Gameplay loop: quan sát -> khám phá -> tìm manh mối -> thao tác vật th�
 
 Mỗi màn có mục tiêu, lời giải, feedback, reset/undo, 4 cấp gợi ý theo trạng thái hiện tại (định hướng, vật thể liên quan, nguyên lý, lời giải từng bước khi được yêu cầu), không softlock; không chỉ dựa vào màu/âm thanh, không pixel-perfect, cho replay. Đổi màu/tọa độ không tạo câu đố mới.
 
-Dữ liệu thiết kế canonical là custom typed Resource `LevelDefinition` (.tres) + scene `.tscn` để preview/editor. Có thể dùng JSON làm định dạng nhập/xuất/batch, validate và chuyển thành Resource; không duy trì hai nguồn sự thật độc lập. Story dùng key bản địa hóa, không nhúng chuỗi UI trực tiếp trong mechanic. ID vĩnh viễn dạng `ch01_l003`, display index 1–600, ID object duy nhất trong màn; thứ tự chương/màn lấy từ manifest, không đoán theo tên file.
+Dữ liệu thiết kế canonical là custom typed Resource `LevelDefinition` (.tres) + scene `.tscn` để preview/editor. Có thể dùng JSON làm định dạng nhập/xuất/batch, validate và chuyển thành Resource; không duy trì hai nguồn sự thật độc lập. Story dùng key bản địa hóa, không nhúng chuỗi UI trực tiếp trong mechanic. Mỗi màn khai báo chapter_id, level_id, location_id, story_arc_id, narrative_context, objective, puzzle_type, active_npcs, pre_dialogue, post_dialogue, world_state_changes, unlock_conditions và next_location. Xem mẫu dữ liệu và tiêu chí continuity trong [hồ sơ từng màn](docs/narrative/LEVEL_NARRATIVE_BIBLE.md). ID vĩnh viễn dạng `ch01_l003`, display index 1–600, ID object duy nhất trong màn; thứ tự chương/màn lấy từ manifest, không đoán theo tên file.
 
 Ví dụ JSON minh họa contract để Agent triển khai (không phải level đã chạy):
 
@@ -245,7 +244,7 @@ Runner exit !=0 nếu fail. Headless không chứng minh GPU/visual; cần rende
 | 5 — Scale content | Chương 02–12 theo batch nhỏ, cơ chế mới có tutorial và test | Từng chương 50/50, không trùng câu đố vô nghĩa, hồi quy core |
 | 6 — Release candidate | 600 màn, 3 ending, localization, save migration, quality settings | QA catalog, thiết bị thật, license audit và export theo platform |
 
-Không nhảy tới sinh 600 JSON trước khi visual prototype và vertical slice đạt. Chạy một lát cắt thật trong mỗi phiên làm việc. Khi đủ điều kiện và thời gian, tiếp tục bước kế theo thứ tự; nếu chưa đạt gate, ưu tiên sửa. Không bỏ qua gate chỉ để tăng counter. Kịch bản, công cụ và tài nguyên mới có thể chuẩn bị song song nếu không làm lệch ưu tiên.
+Không nhảy tới sinh 600 JSON trước khi visual prototype và vertical slice đạt. Chạy một lát cắt thật trong mỗi phiên làm việc. Khi đủ điều kiện và thời gian, tiếp tục bước kế theo thứ tự; nếu chưa đạt gate, ưu tiên sửa. Không bỏ qua gate chỉ để tăng counter. Kịch bản, công cụ và tài nguyên mới có thể chuẩn bị song song nếu không làm lệch ưu tiên. Ưu tiên triển khai đường sang chợ ở màn 11 để kiểm chứng di chuyển giữa hai khu, NPC đổi vai và lưu từ checkpoint trước khi mở rộng sản xuất nội dung.
 
 ## 14. Definition of Done và báo cáo Agent
 

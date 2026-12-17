@@ -1,6 +1,6 @@
 # Tiến độ 17/12/2026
 
-[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có bảy màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 7/600, màn đã triển khai 7/600, màn chơi được 7/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/35 mục kiểm kê theo nhóm.
+[Đề cương chương 1](CHAPTER_01.md) gồm 50 màn. Bản thử giai đoạn 2 có mười màn chơi chung một cảnh làng. Chưa nghiệm thu phát hành. Kịch bản thử nghiệm 10/600, màn đã triển khai 10/600, màn chơi được 10/600, QA đầy đủ 0/600, chương hoàn chỉnh 0/12. Asset chính thức 0/39 mục kiểm kê theo nhóm.
 
 | ID | Trạng thái | Luật và bằng chứng |
 |---|---|---|
@@ -11,8 +11,11 @@
 | ch01_l005 | PLAYABLE | [Khu vườn lộn xộn](screenshots/ch01_l005/garden.png) · Đổi chỗ và xoay lá để ghép bóng thành giọt nước |
 | ch01_l006 | PLAYABLE | [Chiếc giếng cạn](screenshots/ch01_l006/well.png) · Đong 4 cốc bằng hai bình để nâng phao |
 | ch01_l007 | PLAYABLE | [Những bông hoa trắng](screenshots/ch01_l007/bed.png) · Dùng số nụ theo hàng và cột để gieo dấu chân mèo |
+| ch01_l008 | PLAYABLE | [Mái nhà bị thủng](screenshots/ch01_l008/puzzle.png) · Lật và ghép ngói giấy theo mép và vân |
+| ch01_l009 | PLAYABLE | [Chú mèo đi lạc](screenshots/ch01_l009/tracks.png) · Đọc dấu móng và vệt len qua ba chỗ rẽ |
+| ch01_l010 | PLAYABLE | [Ngôi nhà thức tỉnh](screenshots/ch01_l010/house.png) · Đọc vòng cổ và bóng lá để sắp bốn đèn |
 
-Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của bảy màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
+Game mở [đoạn đường tiếp theo](screenshots/resume.png) từ tiến độ đã lưu. [Nhật ký](screenshots/journal.png) cho đọc ký ức của mười màn đã triển khai. Kiểm thử tải lại sau từng màn và sau khi chọn chơi lại đã qua trên headless. tests/prototype.gd kiểm tra khóa màn, bốn cấp gợi ý màn 01, bấm vật thể, sai thứ tự con dấu, hoàn tác cả khi đang qua cầu, làm lại và phục hồi từ bản sao. Đây là kiểm thử tự động, chưa có playtest độc lập.
 
 ## So sánh mỹ thuật
 
@@ -91,7 +94,7 @@ Godot 4.8, Apple M1 Pro, Metal Mobile. tests/prototype.gd PASS cả ba màn bằ
 - Lời giải từ đầu là múc đầy bình 5, rót vào bình 3, đổ bình 3, rót 2 cốc còn lại vào bình 3, múc đầy bình 5 rồi rót thêm 1 cốc vào bình 3. Bình lớn còn đúng 4 cốc.
 - Đã thử cả 24 trạng thái tính gợi ý, nước đi không đổi mực nước, hoàn tác giữa cảnh nâng phao, tải lại tiến độ và chơi lại. Bản quay Godot 4.8 Mobile Metal trên M1 Pro ở 1280×720. Chưa thử trên điện thoại.
 
-## ch01_l007 · Bản chờ duyệt
+## ch01_l007 · Bản được duyệt
 
 - [Luống hoa](screenshots/ch01_l007/bed.png), [góc xoay](screenshots/ch01_l007/view1.png), [góc thấp](screenshots/ch01_l007/view2.png), [bảng số nụ](screenshots/ch01_l007/clues.png) và [dấu chân mèo](screenshots/ch01_l007/paw.png).
 - Kiểm tra bằng cách loại các mẫu hàng và cột không tương thích cho tới khi mỗi hàng còn đúng một mẫu. Đã thử gieo bằng chuột, đánh dấu ô bằng bàn phím, hoàn tác giữa cảnh nở hoa và chơi lại.
@@ -103,3 +106,29 @@ Godot 4.8, Apple M1 Pro, Metal Mobile. tests/prototype.gd PASS cả ba màn bằ
 - Màn 06 kéo từ vòi vào bình để múc, từ bình sang bình để rót, từ bình đến chỗ thoát nước để đổ. Có thể chạm lần lượt nguồn và đích. Vạch 4 trên bình lớn chỉ mục tiêu. [Vòi được chọn](screenshots/ch01_l006/choose_jug.png).
 
 - Bản sửa bố cục màn 06 đặt giếng ở khoảng sân bên lối đi, tách khỏi mái và tường nhà. Đã xem lại [góc chính](screenshots/ch01_l006/well.png), [góc xoay](screenshots/ch01_l006/view1.png), [góc thấp](screenshots/ch01_l006/view2.png) và [cảnh nâng gàu](screenshots/ch01_l006/reward.png) từ Godot trên Metal. Kiểm thử đong nước, nâng gàu và chơi lại vẫn PASS.
+
+## ch01_l008 · Bản được duyệt
+
+- [Mái thủng](screenshots/ch01_l008/roof.png), [góc xoay](screenshots/ch01_l008/view1.png), [góc thấp](screenshots/ch01_l008/view2.png), [miếng vá](screenshots/ch01_l008/puzzle.png) và [sợi len đỏ](screenshots/ch01_l008/yarn.png). Chụp Godot 4.8 Mobile Metal trên Mac M1 Pro.
+- Đã thử kéo, lật, từ chối miếng úp sai, hoàn tác và lưu. Có bốn cấp gợi ý. Dùng tiếng giấy sẵn có cho thao tác. Chưa thử cảm ứng thật.
+- Sửa màn 07 để [tờ giấy Số nụ](screenshots/ch01_l007/bed.png) hiển thị trong cảnh và mở được bảng gieo khi chạm.
+
+## ch01_l009 · Bản được duyệt
+
+- [Dấu móng](screenshots/ch01_l009/tracks.png), [sợi len](screenshots/ch01_l009/yarn.png), [góc xoay](screenshots/ch01_l009/view1.png), [góc thấp](screenshots/ch01_l009/view2.png) và [mèo trong giỏ](screenshots/ch01_l009/cat.png).
+- Lựa chọn đúng là 2 → 1 → 3 trong 27 tuyến khả dĩ. Manh mối về hướng móng, quan hệ giữa các sợi len và sợi len dưới mái xác định đúng một tuyến. Kiểm thử chạm liên tục một vị trí, xác nhận sai, xác nhận đúng, hoàn tác, lưu và chơi lại. Ảnh chụp Godot 4.8 Mobile Metal trên M1 Pro, chưa thử cảm ứng.
+
+## ch01_l010 · Bản chờ duyệt
+
+- [Nhà trước khi sáng](screenshots/ch01_l010/house.png), [góc xoay](screenshots/ch01_l010/view1.png), [góc thấp](screenshots/ch01_l010/view2.png), [manh mối chưa xếp đèn](screenshots/ch01_l010/clues.png) và [bốn đèn đã sáng](screenshots/ch01_l010/awake.png). Chụp Godot 4.8 Mobile Metal trên M1 Pro.
+- Dùng hai nét vòng cổ chọn chậu. Mỗi bóng cho một cặp đèn liền nhau từ gốc tới ngọn. Dấu vòng cổ đứng cuối. Kiểm tra 3 chậu × 24 thứ tự chỉ có một phương án hợp lệ. Chạm lặp một đèn không thêm lượt. Chọn sai chậu với đúng thứ tự vẫn thất bại.
+- Kiểm thử xác nhận, hoàn tác khi đang thắp đèn, lưu và chơi lại. Lời thoại dùng tên tạm “bác An” cho người bán bánh. Chưa thử cảm ứng.
+
+## Đi lại trên bản đồ làng
+
+- [Lumi đi đến điểm đã chọn](screenshots/walking/direction.png), [camera theo Lumi](screenshots/walking/explore.png) và [qua cầu sau khi đã mở đường](screenshots/walking/crossing.png).
+- Kiểm thử nhấp nền, WASD, camera theo, dừng khi mở bảng, vị trí xuất phát, nhà và cây chặn đường, không đi qua suối trước khi mở cầu và đi được sau đó. Chụp Godot 4.8 Mobile Metal trên M1 Pro, chưa thử cảm ứng.
+
+## Cập nhật thiết kế Hành trình thế giới V2
+
+Có [lộ trình vùng và cư dân cho 12 chương](narrative/CHAPTER_JOURNEYS.md) và [hồ sơ kể chuyện 50 màn Chương 01](CHAPTER_01.md). Bản chơi thử giữ mức 10/600 màn. Chương 02–12 chờ hồ sơ 550 màn riêng. Mốc triển khai tiếp theo là chuyển khu từ dãy mái đèn màn 10 đến chợ màn 11 và cho Cúc tiếp nối câu chuyện.

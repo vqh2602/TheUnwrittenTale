@@ -19,3 +19,10 @@
 - Duyệt màn 06. Thêm màn 07 với luống hoa 7×6, số nụ theo hàng và cột, đánh dấu ô trống, hiệu ứng nở hoa và dấu chân mèo.
 - Màn 05 và 06 chuyển từ hàng nút sang kéo/chạm trực tiếp lên chậu, lá, bình, vòi và chỗ thoát nước.
 - Dời giếng màn 06 sang khoảng sân bên lối đi và chỉnh ba góc máy để mái nhà không che giếng.
+- Ghi nhận màn 06–07 đã duyệt. Thêm màn 08 Mái nhà bị thủng với thao tác lật, kéo miếng vá và cảnh tìm sợi len đỏ.
+- Màn 07 có bảng giấy ghi số nụ cạnh luống. Chạm bảng để mở câu đố.
+- Duyệt bản sửa màn 07 và màn 08. Thêm màn 09 với ba ngã rẽ theo dấu móng và sợi len, mèo giấy xuất hiện từ giỏ và phát tiếng kêu.
+- Tăng độ suy luận màn 09 lên ba lựa chọn mỗi ngã, liên kết các manh mối và chỉ báo kết quả khi xác nhận cả tuyến.
+- Duyệt màn 09. Thêm màn 10 Ngôi nhà thức tỉnh với chậu khớp vòng cổ, bóng lá theo cặp, thứ tự đèn và xác nhận cả phương án.
+- Thêm đi lại trên bản đồ làng bằng chạm, nhấp hoặc WASD, có camera theo Lumi và ràng buộc theo trạng thái cầu, cổng.
+- Cập nhật AGENTS.md và thiết kế Hành trình thế giới V2. Bổ sung lộ trình vùng và NPC cho 12 chương, hồ sơ kể chuyện của 50 màn Chương 01 và kế hoạch chuyển khu từ ngõ đèn tới chợ.

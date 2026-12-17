@@ -3,6 +3,7 @@ extends "res://systems/rendering/paper.gd"
 var rng := RandomNumberGenerator.new()
 
 var shadows: Array[Transform3D] = []
+var walk_footprints: Array[Rect2] = []
 
 func contact(at: Vector3, width: float, depth: float, yaw := 0.0) -> void:
 	var transform := Basis(Vector3.UP,yaw).scaled_local(Vector3(width,1,depth))
@@ -32,6 +33,9 @@ func tree(at: Vector3, size: float, yaw: float, far := false) -> void:
 	var bark := ["41251e","71422c","995633","bc784a"]
 	var silhouette := [-1,0,-.57,.32,-.35,1,-.29,2.1,-.43,2.57,-1.35,3.15,-1.6,3.87,-1.28,3.28,-.48,2.98,-.59,4.75,-.18,5,.02,3.42,.55,3.86,.82,4.91,.82,3.89,1.6,4.3,1.23,3.88,.57,3.55,.19,2.93,.22,2.46,.65,2.85,1.52,3.04,1.83,3.5,1.63,2.9,.81,2.58,.32,2.02,.24,1.31,.44,.41,1,0]
 	if not far:
+		var root := Vector2(at.x,at.z)
+		var extent := Vector2(.90,.32)*size
+		walk_footprints.append(Rect2(root-extent,extent*2.0))
 		contact(at,size*1.65,size*.73,yaw)
 	# Bend all sheets along one spine so the grain follows the branch forks.
 	var lean := [-.26,.21,.04]
@@ -111,6 +115,8 @@ func bush(at: Vector3,size: float) -> void:
 	wind_response = 0.0
 
 func pine(at: Vector3,size: float) -> void:
+	var extent := Vector2.ONE*.30*size
+	walk_footprints.append(Rect2(Vector2(at.x,at.z)-extent,extent*2.0))
 	contact(at,size*.86,size*.54)
 	wind_root_y = at.y
 	wind_response = .12
@@ -122,6 +128,12 @@ func pine(at: Vector3,size: float) -> void:
 	wind_response = 0.0
 
 func house(at: Vector3,size: float,yaw: float,red: bool) -> void:
+	var corners := [Vector3(-1.37,0,.18),Vector3(1.37,0,.18),Vector3(-1.37,0,-2.05),Vector3(1.37,0,-2.05)]
+	var footprint := Rect2(Vector2(at.x,at.z),Vector2.ZERO)
+	for corner: Vector3 in corners:
+		var point := at+corner.rotated(Vector3.UP,yaw)*size
+		footprint = footprint.expand(Vector2(point.x,point.z))
+	walk_footprints.append(footprint)
 	contact(at,size*2.47,size*.82,yaw)
 	place(at,size,yaw)
 	var base := frame

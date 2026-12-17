@@ -88,7 +88,9 @@ func run() -> void:
 		village.set_view(view)
 		await create_timer(.5).timeout
 		if view: await shot("view%d" % view)
-	village.act()
+	var clue_point: Vector2 = village.camera.unproject_position(village.flowers.clue_sheet.global_position)
+	await click(clue_point)
+	assert(village.page.visible)
 	await shot("clues")
 	await create_timer(1.8).timeout
 	await press(KEY_RIGHT)
@@ -117,7 +119,7 @@ func run() -> void:
 	village = Village.instantiate()
 	village.save_path = path
 	root.add_child(village)
-	assert(village.level == 6 and village.solved and village.flowers.flowering)
+	assert(village.level == 7 and not village.solved)
 	village.select_level(6)
 	assert(not village.solved and village.flowers.seedlings.is_empty())
 	village.queue_free()

@@ -4,7 +4,7 @@
 
 ## Tra cứu khi nhận một màn
 
-Đọc [AGENTS.md, mục 07](../../AGENTS.md) để đối chiếu bối cảnh và cao trào. Dùng [Puzzle System V2.0](../puzzle/PUZZLE_MECHANICS_CATALOG.md) để chọn thao tác khiến câu chuyện tiến triển. Với 50 màn đầu, đối chiếu thêm [đề cương Chương 01](../CHAPTER_01.md).
+Đọc [AGENTS.md, mục 07](../../AGENTS.md) để đối chiếu bối cảnh và cao trào. Dùng [Puzzle System V2.0](../puzzle/PUZZLE_MECHANICS_CATALOG.md) để chọn thao tác khiến câu chuyện tiến triển. Đọc [Hành trình thế giới V2](WORLD_JOURNEY_V2.md) và [Hành trình 12 chương](CHAPTER_JOURNEYS.md) để chọn khu vực, NPC, tuyến phụ và đường chuyển. Với 50 màn đầu, lấy lịch chi tiết từ [Chương 01](../CHAPTER_01.md). V3.1 giữ các mốc cảm xúc, bí mật và kết thúc đã chốt.
 
 | Màn toàn game | Chương | Vùng đất | Tuyến cảm xúc |
 |---|---|---|---|
@@ -30,7 +30,7 @@
 3. Viết thoại và chỉ dẫn dàn cảnh. Chọn kiểu kết màn theo mục 5. Ghi trạng thái cần lưu, điều người chơi thấy khi quay lại và chi tiết cần nhắc ở màn sau theo mục 6.
 4. Đối chiếu mục 9–12 trước khi tiết lộ bí mật hoặc cho nhân vật trở lại. Phân biệt điều đã xác nhận, suy đoán của nhân vật và đề xuất của người viết. Ghi chi tiết chưa chốt thay vì tự biến giả thuyết thành sự thật.
 
-**Ví dụ lồng EM01 vào Chương 01, đề xuất biên kịch.** Khi Lumi gặp người hàng xóm ở màn 04, cho cô nhìn thấy hai tách trà. Đến màn 25, dùng việc ghép ảnh để bà nhận ra người đang ngồi cạnh mình. Dành khoảng lặng sau câu thoại của bà. Khi trở lại, người chơi nhận ra điều đã thay đổi qua cách bà đặt tách thứ hai. Phân biệt chiếc ghế của người chồng với ghế của Người Kể Chuyện ở cuối chương. Giữ nguyên ID màn khi điều chỉnh đề cương.
+**EM01 trong lộ trình Chương 01.** Lumi gặp Mến và thấy hai tách trà ở màn 04. Chương sau đó đi qua vườn chung, dãy mái, chợ và bưu cục với những người khác. Ở màn 25 bên hồ, ảnh giúp Mến nhớ chồng đã qua đời từ trước biến cố. Mến có thể tự đặt lại tách trà ở một lần tái ngộ. Phân biệt ghế của người chồng với ghế Người Kể Chuyện. Xem [hồ sơ chương](../CHAPTER_01.md) để biết các mốc 21–30 kế tiếp.
 
 ## Những điểm phải giữ xuyên chương
 
@@ -43,7 +43,7 @@
 
 Nâng cấp cốt truyện The Unwritten Tale theo hướng Emotional Fairytale Adventure, Bittersweet Storytelling và Expandable Narrative Universe.
 
-Giữ nguyên toàn bộ nhân vật, bối cảnh, 12 chương, 600 màn chơi và hệ thống giải đố đã thống nhất.
+Giữ thế giới giấy, Lumi, các mốc cảm xúc và kết thúc đã chốt, phạm vi 12 chương và 600 màn. Cụ thể hóa địa điểm, NPC, tuyến phụ và chuyển cảnh bằng Hành trình thế giới V2. Giữ các ID và cơ chế đã kiểm thử.
 
 Bổ sung các chủ đề:
 
@@ -89,7 +89,7 @@ Chương 01 — Ngôi làng ngủ quên.
 
 Một bà lão ngày nào cũng chuẩn bị hai tách trà, dù chỉ sống một mình.
 
-Bà nhờ Lumi khôi phục ngôi nhà, sửa chiếc bàn và tìm những mảnh ảnh bị thất lạc.
+Cuộc gặp bên hiên gieo hình ảnh hai tách trà. Lumi lần theo những mảnh ảnh tới xóm ven hồ sau khi đã đi qua các khu khác của làng.
 
 Sau nhiều màn, Lumi ghép được bức ảnh của bà cùng người chồng.
 
@@ -599,7 +599,7 @@ Nâng cấp Narrative System để hỗ trợ:
 
 Cấu trúc dữ liệu:
 
-Universe → Volume → Book → Chapter → Act → Level → Scene → Narrative Event → Dialogue.
+Universe → Volume → Book → Chapter → Act → Level → Scene → Narrative Event → Dialogue. Mỗi màn tham chiếu thêm Location và StoryArc bằng ID. Lộ trình đi giữa các Location và trạng thái NPC do dữ liệu chương khai báo.
 
 Không hardcode giới hạn 12 chương hoặc 600 màn.
 
